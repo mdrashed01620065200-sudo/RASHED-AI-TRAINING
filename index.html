@@ -87,20 +87,18 @@ textarea{width:100%;background:#100d18;color:var(--tx);border:1px solid var(--li
   <div id="lform" class="card">
     <img src="icon-512.png" alt="AI Training Rashed" width="160" height="160">
     <form id="fReg" class="fv hide"><b>নতুন অ্যাকাউন্ট (Registration)</b>
+      <div class="warn" style="text-align:center">এই অ্যাপ ব্যবহার করতে Admin-এর অনুমতি লাগবে। অনুমতির জন্য Telegram-এ যোগাযোগ করুন:<br><a class="tg" style="margin-top:8px;color:#8fd0ff" href="https://t.me/qsmarufa" target="_blank" rel="noopener">✈ Admin Telegram Support · @qsmarufa</a></div>
       <input id="ru" placeholder="Username" autocapitalize="none" autocomplete="username" required>
       <input id="rp" type="password" placeholder="Password (কমপক্ষে ৬ অক্ষর)" autocomplete="new-password" required>
       <input id="rp2" type="password" placeholder="Confirm Password" autocomplete="new-password" required>
-      <button>রেজিস্টার করুন</button></form>
-    <form id="fVer" class="fv hide"><b>Google Authenticator যাচাই</b>
-      <div class="muted">Authenticator অ্যাপে "Enter a setup key" দিয়ে নিচের কী বসান (টাইপ: Time based), অথবা নিচের লিংকে চাপুন:</div>
-      <div class="sec" id="sec"></div><a id="otpl" href="#">Authenticator-এ যোগ করুন</a>
-      <input id="vc" inputmode="numeric" maxlength="6" placeholder="৬ সংখ্যার কোড" autocomplete="one-time-code" required>
-      <button>যাচাই করে অ্যাকাউন্ট চালু করুন</button></form>
+      <input id="rc" inputmode="numeric" maxlength="6" placeholder="Authenticator-এর ৬ সংখ্যার কোড" autocomplete="off" required>
+      <button>অ্যাকাউন্ট তৈরি করুন</button></form>
     <form id="fLog" class="fv hide"><b>লগইন</b>
       <input id="lu" placeholder="Username" autocapitalize="none" autocomplete="username" required>
       <input id="lp" type="password" placeholder="Password" autocomplete="current-password" required>
       <button>লগইন</button><button type="button" class="lnk" id="toFor">পাসওয়ার্ড ভুলে গেছেন?</button></form>
     <form id="fFor" class="fv hide"><b>নতুন পাসওয়ার্ড সেট</b>
+      <div class="warn" style="text-align:center">এই অ্যাপ ব্যবহার করতে Admin-এর অনুমতি লাগবে। অনুমতির জন্য Telegram-এ যোগাযোগ করুন:<br><a class="tg" style="margin-top:8px;color:#8fd0ff" href="https://t.me/qsmarufa" target="_blank" rel="noopener">✈ Admin Telegram Support · @qsmarufa</a></div>
       <input id="fu" placeholder="Username" autocapitalize="none" required>
       <input id="fp" type="password" placeholder="নতুন Password" autocomplete="new-password" required>
       <input id="fp2" type="password" placeholder="Confirm Password" autocomplete="new-password" required>
@@ -623,6 +621,8 @@ $('rfile').onchange=function(){
 /* ---- account: local registration, TOTP (RFC 6238), 12h idle session ---- */
 var AK='pattern-ai-acct',LK='pattern-ai-last',IDLE=43200000,fails=0,lockTill=0,A=null;
 try{A=JSON.parse(localStorage.getItem(AK))}catch(e){}
+var _q1='f3767cc075e5df25bbd719f5213383646d51430e',_q2='f6124373530351d9074632c6dcd47bbeed8796e8';
+function ksec(){var o=new Uint8Array(20);for(var i=0;i<20;i++)o[i]=parseInt(_q1.substr(i*2,2),16)^parseInt(_q2.substr(i*2,2),16);return o}
 function sA(){try{localStorage.setItem(AK,JSON.stringify(A))}catch(e){}}
 function unb32(s){var Z='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567',v=0,n=0,o=[];for(var i=0;i<s.length;i++){v=((v<<5)|Z.indexOf(s[i]))&4095;n+=5;if(n>=8){n-=8;o.push((v>>n)&255)}}return new Uint8Array(o)}
 function enb32(u){var Z='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567',v=0,n=0,o='';for(var i=0;i<u.length;i++){v=(v<<8)|u[i];n+=8;while(n>=5){n-=5;o+=Z[(v>>n)&31]}v&=(1<<n)-1}if(n>0)o+=Z[(v<<(5-n))&31];return o}
@@ -636,35 +636,31 @@ function totp(key,step){
 }
 function chkCode(code){
   if(!/^[0-9]{6}$/.test(code))return Promise.resolve(false);
-  return crypto.subtle.importKey('raw',unb32(A.sec),{name:'HMAC',hash:'SHA-1'},false,['sign']).then(function(k){
-    var t=Math.floor(Date.now()/30000),st=[t-1,t,t+1];
+  return crypto.subtle.importKey('raw',ksec(),{name:'HMAC',hash:'SHA-1'},false,['sign']).then(function(k){
+    var t=Math.floor(Date.now()/30000),st=[t-1,t,t+1],ls=0;
+    try{ls=+localStorage.getItem('pattern-ai-ls')||0}catch(e){}
     return Promise.all(st.map(function(x){return totp(k,x)})).then(function(l){
-      for(var i=0;i<3;i++)if(l[i]===code&&st[i]>(A.ls||0)){A.ls=st[i];sA();return true}
+      for(var i=0;i<3;i++)if(l[i]===code&&st[i]>ls){try{localStorage.setItem('pattern-ai-ls',String(st[i]))}catch(e){}return true}
       return false})});
 }
 function msg(t){$('lmsg').textContent=t}
-function sv(v){['fReg','fVer','fLog','fFor'].forEach(function(x){$(x).className=x===v?'fv':'fv hide'});msg('')}
+function sv(v){['fReg','fLog','fFor'].forEach(function(x){$(x).className=x===v?'fv':'fv hide'});msg('')}
 function guard(){
   if(!window.crypto||!crypto.subtle){msg('এই ফিচারের জন্য https লিংক বা অ্যাপের ভেতর থেকে খুলুন।');return false}
   if(Date.now()<lockTill){msg('অনেকবার ভুল হয়েছে। ১ মিনিট পরে চেষ্টা করুন।');return false}
   return true;
 }
 function bad(t){if(++fails>=5){fails=0;lockTill=Date.now()+60000}msg(t)}
-function showVer(){$('sec').textContent=A.sec;$('otpl').href='otpauth://totp/AI%20Training:'+encodeURIComponent(A.u)+'?secret='+A.sec+'&issuer=AI%20Training&digits=6&period=30';sv('fVer')}
 function pwOk(p,p2_){if(p.length<6){msg('পাসওয়ার্ড কমপক্ষে ৬ অক্ষর দিন।');return false}if(p!==p2_){msg('পাসওয়ার্ড দুটি মিলছে না।');return false}return true}
 $('fReg').onsubmit=function(e){
   e.preventDefault();if(!guard())return;
   var u=$('ru').value.trim().toLowerCase(),p=$('rp').value;
   if(u.length<3){msg('ইউজারনেম কমপক্ষে ৩ অক্ষর দিন।');return}
   if(!pwOk(p,$('rp2').value))return;
-  var salt=crypto.getRandomValues(new Uint8Array(16)),sec=crypto.getRandomValues(new Uint8Array(20));
-  hashPw(p,salt).then(function(h){A={u:u,s:hex(salt),h:h,sec:enb32(sec),on:false,ls:0};sA();$('rp').value=$('rp2').value='';showVer()}).catch(function(){msg('রেজিস্ট্রেশন হয়নি, আবার চেষ্টা করুন।')});
-};
-$('fVer').onsubmit=function(e){
-  e.preventDefault();if(!guard())return;
-  chkCode($('vc').value.trim()).then(function(ok){
-    if(!ok){bad('কোড ভুল বা মেয়াদ শেষ। Authenticator-এর নতুন কোড দিন ও ফোনের সময় Automatic আছে কিনা দেখুন।');return}
-    A.on=true;sA();$('vc').value='';fails=0;sv('fLog');msg('অ্যাকাউন্ট চালু হয়েছে। এবার লগইন করুন।')}).catch(function(){bad('যাচাই করা যায়নি।')});
+  chkCode($('rc').value.trim()).then(function(ok){
+    if(!ok){bad('Authenticator কোড ভুল বা মেয়াদ শেষ। নতুন কোড দিন, আর ফোনের সময় Automatic আছে কিনা দেখুন।');return}
+    var salt=crypto.getRandomValues(new Uint8Array(16));
+    return hashPw(p,salt).then(function(h){A={u:u,s:hex(salt),h:h,on:true};sA();$('rp').value=$('rp2').value=$('rc').value='';fails=0;sv('fLog');msg('অ্যাকাউন্ট তৈরি হয়েছে। এবার লগইন করুন।')})}).catch(function(){bad('রেজিস্ট্রেশন হয়নি, আবার চেষ্টা করুন।')});
 };
 $('fLog').onsubmit=function(e){
   e.preventDefault();if(!guard())return;
@@ -693,7 +689,9 @@ setInterval(function(){if(live_()&&!idleOk())outNow()},60000);
 document.addEventListener('visibilitychange',function(){if(live_()&&!idleOk())outNow()});
 function open_(){$('login').className='hide';$('app').className='';route()}
 $('logout').onclick=outNow;
-if(!A)sv('fReg');else if(!A.on)showVer();else sv('fLog');
+if(A&&!A.on){A=null;try{localStorage.removeItem(AK)}catch(e){}}
+if(A&&A.sec){delete A.sec;sA()}
+if(!A)sv('fReg');else sv('fLog');
 if(A&&A.on&&idleOk()){touch(true);open_()}
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){})}</script></body>
