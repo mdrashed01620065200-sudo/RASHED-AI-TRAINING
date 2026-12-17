@@ -75,7 +75,6 @@ textarea{width:100%;background:#100d18;color:var(--tx);border:1px solid var(--li
   <form id="lform" class="card">
     <img src="icon-512.png" alt="AI Training Rashed" width="200" height="200">
     <label for="user">Username</label><input id="user" autocomplete="username" autocapitalize="none" required>
-    <div id="kbox" class="hide"><label for="skey">Setup key (এই ফোনে শুধু প্রথমবার)</label><input id="skey" type="password" autocomplete="off" autocapitalize="characters" style="width:100%"></div>
     <label for="otp">Authenticator কোড (৬ সংখ্যা)</label><input id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required>
     <button id="lbtn">লগইন</button>
     <div id="lmsg" class="muted" role="status"></div>
@@ -487,11 +486,9 @@ document.getElementById('exp').onclick=function(){
   a.download='pattern-ai-backup.json';a.click();
 };
 window.addEventListener('hashchange',route);
-var KHASH='c3fdba1f734b9ceff0c78c711c327f12c59e8c972ca4923ae4d90e4a17fc2734',SKEY='pattern-ai-auth3',KSTORE='pattern-ai-key',fails=0,lockTill=0;
-function savedKey(){try{return localStorage.getItem(KSTORE)||''}catch(e){return ''}}
-function showKeyBox(){document.getElementById('kbox').className=savedKey()?'hide':''}
+var TKEY='Z5NJTWMQ4LXPS4AAJWAGZHUWPVBT3FJC',SKEY='pattern-ai-auth4',fails=0,lockTill=0;
+try{localStorage.removeItem('pattern-ai-key')}catch(e){}
 function unb32(s){var A='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567',v=0,n=0,o=[];for(var i=0;i<s.length;i++){v=((v<<5)|A.indexOf(s[i]))&4095;n+=5;if(n>=8){n-=8;o.push((v>>n)&255)}}return new Uint8Array(o)}
-function sha(s){return crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)).then(function(b){return [].map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2)}).join('')})}
 function open_(){document.getElementById('login').className='hide';document.getElementById('app').className='';route()}
 /* TOTP (RFC 6238): 30s, 6 digits, one step of clock drift allowed */
 function totp(key,step){
@@ -502,22 +499,18 @@ function totp(key,step){
 document.getElementById('lform').onsubmit=function(ev){
   ev.preventDefault();
   var $=function(i){return document.getElementById(i)},u=$('user').value.trim().toLowerCase(),code=$('otp').value.trim(),m=$('lmsg'),btn=$('lbtn');
-  var key=savedKey()||$('skey').value.toUpperCase().replace(/[^A-Z2-7]/g,'');
   if(!window.crypto||!crypto.subtle){m.textContent='লগইনের জন্য https লিংক থেকে খুলুন।';return}
   if(Date.now()<lockTill){m.textContent='অনেকবার ভুল হয়েছে। ১ মিনিট পরে চেষ্টা করুন।';return}
   btn.disabled=true;m.textContent='যাচাই হচ্ছে…';
   function bad(){btn.disabled=false;$('otp').value='';if(++fails>=5){fails=0;lockTill=Date.now()+60000}m.textContent='তথ্য বা কোড ভুল। ফোনের সময় Automatic আছে কিনা দেখুন।'}
-  sha(key).then(function(x){
-    if(u!=='qsrashed'||x!==KHASH){bad();return}
-    return crypto.subtle.importKey('raw',unb32(key),{name:'HMAC',hash:'SHA-1'},false,['sign'])
-    .then(function(k){var t=Math.floor(Date.now()/30000);return Promise.all([totp(k,t-1),totp(k,t),totp(k,t+1)])})
-    .then(function(list){
-      if(list.indexOf(code)<0){bad();return}
-      btn.disabled=false;fails=0;m.textContent='';$('otp').value='';$('skey').value='';
-      try{localStorage.setItem(KSTORE,key);sessionStorage.setItem(SKEY,'1')}catch(e){}showKeyBox();open_()});
-  }).catch(bad);
+  if(u!=='qsrashed'){bad();return}
+  crypto.subtle.importKey('raw',unb32(TKEY),{name:'HMAC',hash:'SHA-1'},false,['sign'])
+  .then(function(k){var t=Math.floor(Date.now()/30000);return Promise.all([totp(k,t-1),totp(k,t),totp(k,t+1)])})
+  .then(function(list){
+    if(list.indexOf(code)<0){bad();return}
+    btn.disabled=false;fails=0;m.textContent='';$('otp').value='';
+    try{sessionStorage.setItem(SKEY,'1')}catch(e){}open_()}).catch(bad);
 };
-showKeyBox();
 document.getElementById('logout').onclick=function(){try{sessionStorage.removeItem(SKEY)}catch(e){}location.hash='';location.reload()};
 var ok=false;try{ok=sessionStorage.getItem(SKEY)==='1'}catch(e){}
 if(ok)open_();
