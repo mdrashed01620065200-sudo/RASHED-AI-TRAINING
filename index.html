@@ -68,28 +68,59 @@ textarea{width:100%;background:#100d18;color:var(--tx);border:1px solid var(--li
 .top button{margin-left:auto;background:#100d18;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font:inherit;font-size:13px}
 .prov{padding:28px 14px;border-color:#6b5320}
 .cat{margin:14px 0 8px;color:#f2b134}
+#gear{margin-left:auto}#logout{margin-left:0}
+.fv{display:flex;flex-direction:column;gap:8px}
+#lform button.lnk{background:none;color:var(--mu);font-weight:400;text-decoration:underline;margin-top:0;padding:6px}
+#lform .sec{font-family:monospace;word-break:break-all;background:#100d18;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:15px;color:#f2b134}
+#lform a{color:#f2b134}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px}
+.ct{flex:0 0 auto;background:#100d18;color:var(--mu);border:1px solid var(--line);border-radius:12px;padding:9px 14px;font:inherit;font-weight:700;cursor:pointer}
+.ct.on{color:var(--tx);border-color:#f2b134;background:#2a2110}
+.pri{background:#f2b134;color:#1a1204;border:0;border-radius:12px;padding:14px;font:inherit;font-weight:700;width:100%;cursor:pointer}
+.tg{display:inline-flex;align-items:center;gap:8px;background:#0f2a3d;border:1px solid #1d5a85;color:#8fd0ff;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;text-decoration:none}
+.tools label.fbtn{background:#100d18;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer}
+#mdl{position:fixed;inset:0;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}
 </style>
 </head>
 <body>
 <section id="login">
-  <form id="lform" class="card">
-    <img src="icon-512.png" alt="AI Training Rashed" width="200" height="200">
-    <label for="user">Username</label><input id="user" autocomplete="username" autocapitalize="none" required>
-    <label for="otp">Authenticator কোড (৬ সংখ্যা)</label><input id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required>
-    <button id="lbtn">লগইন</button>
+  <div id="lform" class="card">
+    <img src="icon-512.png" alt="AI Training Rashed" width="160" height="160">
+    <form id="fReg" class="fv hide"><b>নতুন অ্যাকাউন্ট (Registration)</b>
+      <input id="ru" placeholder="Username" autocapitalize="none" autocomplete="username" required>
+      <input id="rp" type="password" placeholder="Password (কমপক্ষে ৬ অক্ষর)" autocomplete="new-password" required>
+      <input id="rp2" type="password" placeholder="Confirm Password" autocomplete="new-password" required>
+      <button>রেজিস্টার করুন</button></form>
+    <form id="fVer" class="fv hide"><b>Google Authenticator যাচাই</b>
+      <div class="muted">Authenticator অ্যাপে "Enter a setup key" দিয়ে নিচের কী বসান (টাইপ: Time based), অথবা নিচের লিংকে চাপুন:</div>
+      <div class="sec" id="sec"></div><a id="otpl" href="#">Authenticator-এ যোগ করুন</a>
+      <input id="vc" inputmode="numeric" maxlength="6" placeholder="৬ সংখ্যার কোড" autocomplete="one-time-code" required>
+      <button>যাচাই করে অ্যাকাউন্ট চালু করুন</button></form>
+    <form id="fLog" class="fv hide"><b>লগইন</b>
+      <input id="lu" placeholder="Username" autocapitalize="none" autocomplete="username" required>
+      <input id="lp" type="password" placeholder="Password" autocomplete="current-password" required>
+      <button>লগইন</button><button type="button" class="lnk" id="toFor">পাসওয়ার্ড ভুলে গেছেন?</button></form>
+    <form id="fFor" class="fv hide"><b>নতুন পাসওয়ার্ড সেট</b>
+      <input id="fu" placeholder="Username" autocapitalize="none" required>
+      <input id="fp" type="password" placeholder="নতুন Password" autocomplete="new-password" required>
+      <input id="fp2" type="password" placeholder="Confirm Password" autocomplete="new-password" required>
+      <input id="fc" inputmode="numeric" maxlength="6" placeholder="Authenticator-এর ৬ সংখ্যার কোড" required>
+      <button>পাসওয়ার্ড বদলান</button><button type="button" class="lnk" id="toLog">← লগইনে ফিরুন</button></form>
     <div id="lmsg" class="muted" role="status"></div>
-  </form>
+  </div>
 </section>
 <main id="app" class="hide">
 <section id="home">
-  <header class="top"><img src="icon-192.png" alt="" width="52" height="52"><div><h1>AI Training Rashed</h1><div class="muted">Gaming Pattern History</div></div><button id="logout">লগআউট</button></header>
+  <header class="top"><img src="icon-192.png" alt="" width="52" height="52"><div><h1>AI Training Rashed</h1><div class="muted">Gaming Pattern History</div></div><button id="gear" class="hb" aria-label="সেটিংস">⚙ সেটিংস</button><button id="logout">লগআউট</button></header>
+  <div id="dash" class="grid" style="margin-bottom:12px"></div>
   <div id="provs" class="menu"></div>
-  <div id="list" class="hide"><h1><button class="back" id="lback" aria-label="ফিরুন">←</button><span id="pname"></span></h1><div id="menu"></div></div>
+  <div id="list" class="hide"><h1><button class="back" id="lback" aria-label="ফিরুন">←</button><span id="pname"></span></h1><div id="ctabs" class="tabs"></div><div id="menu"></div></div>
+  <div style="margin-top:14px"><a class="tg" href="https://t.me/qsmarufa" target="_blank" rel="noopener">✈ Admin Telegram Support · @qsmarufa</a></div>
   <p class="muted" style="margin-top:14px">এই অ্যাপ শুধু আপনার হাতে ঢোকানো ফল গোনে। কোনো ক্যাসিনো সাইটের সঙ্গে যুক্ত নয় এবং নিজে বাজি ধরে না।</p>
 </section>
 
 <section id="game" class="hide">
-  <h1><button class="back" id="back" aria-label="ফিরুন">←</button><span id="gname"></span></h1>
+  <h1><button class="back" id="back" aria-label="ফিরুন">←</button><span id="gname"></span></h1><div id="gband" style="height:5px;border-radius:3px;margin:-4px 0 10px"></div>
   <div class="seg" id="seg"><button data-m="train">প্রশিক্ষণ</button><button data-m="live">সিগন্যাল (লাইভ)</button></div>
   <div class="card">
     <div class="pills" id="pills"></div>
@@ -100,6 +131,8 @@ textarea{width:100%;background:#100d18;color:var(--tx);border:1px solid var(--li
   <div id="sig" class="card sig wait"></div>
   <div class="btns" id="btns"></div>
 
+  <div class="card" id="cSave"><div class="tools"><label>টেবিল নম্বর/নাম <input id="tbl" style="width:140px" maxlength="30"></label></div>
+  <button class="pri" id="snew" style="margin-top:10px">SAVE &amp; NEW SESSION</button><div class="muted" id="snm" style="margin-top:6px"></div></div>
   <div class="card" id="cTrain"><h2>প্রশিক্ষণ স্মৃতি</h2><div class="grid" id="trStat"></div>
   <div class="muted" id="trMap" style="margin:8px 0"></div>
   <textarea id="trPaste" rows="3" placeholder="এখানে ফল পেস্ট করুন, যেমন: ABBAABBAAB…"></textarea>
@@ -119,19 +152,34 @@ textarea{width:100%;background:#100d18;color:var(--tx);border:1px solid var(--li
   <div class="card"><div class="tools"><button id="undo">শেষটা মুছুন</button><button id="exp">ব্যাকআপ (ডাউনলোড)</button><button id="clr">এই গেমের সব মুছুন</button></div></div>
   <p class="muted">প্রতিটা হাত স্বাধীন, আগের ফল পরের ফল ঠিক করে না। সিগন্যাল শুধু ইতিহাসের হিসাব, লাভের নিশ্চয়তা নয়। পারফরম্যান্স অংশ দেখে নিজে যাচাই করুন।</p>
 </section>
+
+<section id="settings" class="hide">
+  <h1><button class="back" id="sback" aria-label="ফিরুন">←</button>সেটিংস</h1>
+  <div id="sMain">
+    <div class="card"><h2>History (সম্পন্ন সেশন)</h2><div class="muted" id="hsum"></div><div id="hlist"></div></div>
+    <div class="card"><h2>Backup &amp; Restore</h2>
+      <div class="tools"><button id="bkp">ব্যাকআপ ডাউনলোড</button><label class="fbtn">Restore (ফাইল আপলোড)<input type="file" id="rfile" accept=".json,application/json" hidden></label></div>
+      <div class="muted" id="bkn" style="margin-top:8px"></div><div id="rmsg" class="muted" style="margin-top:6px"></div>
+      <div class="muted" style="margin-top:8px">ব্যাকআপে সেশন, প্যাটার্ন, টেবিল নম্বর, হিসাব ও প্রশিক্ষণ স্মৃতি থাকে; পাসওয়ার্ড বা Authenticator কী থাকে না। নতুন ফোনে আগে রেজিস্টার করে লগইন করুন, তারপর Restore করুন।</div></div>
+    <div class="card"><h2>সাপোর্ট</h2><a class="tg" href="https://t.me/qsmarufa" target="_blank" rel="noopener">✈ Admin Telegram Support · @qsmarufa</a><div class="muted" style="margin-top:8px">শুধু Telegram লিংকের জন্য ইন্টারনেট লাগে। লগইন, ফল ইনপুট, সেশন, হিসাব, ব্যাকআপ ও Restore সবই অফলাইনে চলে।</div></div>
+  </div>
+  <div id="hdet" class="hide"></div>
+</section>
 </main>
+<div id="mdl" class="hide"><div class="card" style="max-width:340px;width:100%;margin:0"><div id="mtx" style="margin-bottom:12px"></div><div class="tools"><button id="myes">হ্যাঁ</button><button id="mno">না</button></div></div></div>
 
 <script>
+var $=function(i){return document.getElementById(i)};
 var KEY='pattern-ai-multi-v1',MIN=10,S={r:{},cfg:{}};
 try{S=JSON.parse(localStorage.getItem(KEY)||'{"r":{},"cfg":{}}')}catch(e){}
-S.r=S.r||{};S.cfg=S.cfg||{};S.t=S.t||{};
+S.r=S.r||{};S.cfg=S.cfg||{};S.t=S.t||{};S.h=S.h||[];S.tn=S.tn||{};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){alert('সেভ হয়নি: ফোনের ব্রাউজারে জায়গা শেষ। ব্যাকআপ নামিয়ে কিছু প্রশিক্ষণ ডাটা মুছুন।')}}
 var P={evo:'Evolution',pp:'Pragmatic Play'},G={};
 var T={bac:{A:['PLAYER','#2f6bff'],B:['BANKER','#e5343d'],N:'TIE',pay:[100,95,0],cat:'Baccarat'},
- dt:{A:['DRAGON','#2f6bff'],B:['TIGER','#e5343d'],N:'TIE',pay:[100,100,50],cat:'Dragon Tiger ও Football'},
- fs:{A:['HOME','#e5343d'],B:['AWAY','#2f6bff'],N:'DRAW',pay:[100,100,50],cat:'Dragon Tiger ও Football'},
- sic:{A:['BIG','#d49a22'],B:['SMALL','#3f9a3a'],N:'TRIPLE',pay:[100,100,100],cat:'Sic Bo ও Dice'},
- dice:{A:['PLAYER','#2f6bff'],B:['BANKER','#e5343d'],N:'TIE',pay:[100,100,10],cat:'Sic Bo ও Dice'},
+ dt:{A:['DRAGON','#e5343d'],B:['TIGER','#e0a800'],N:'TIE',pay:[100,100,50],cat:'Hi Lo & Dragon Tiger'},
+ fs:{A:['HOME','#e5343d'],B:['AWAY','#2f6bff'],N:'DRAW',pay:[100,100,50],cat:'Hi Lo & Dragon Tiger'},
+ sic:{A:['BIG','#d49a22'],B:['SMALL','#3f9a3a'],N:'TRIPLE',pay:[100,100,100],cat:'Sic Bo & Dice'},
+ dice:{A:['PLAYER','#2f6bff'],B:['BANKER','#e5343d'],N:'TIE',pay:[100,100,10],cat:'Sic Bo & Dice'},
  fan:{A:['BIG','#d49a22'],B:['SMALL','#3f9a3a'],N:null,pay:[100,100,0],dig:1,cat:'Fan Tan'},
  ab:{A:['ANDAR','#e0872b'],B:['BAHAR','#2f9fb8'],N:null,pay:[100,100,0],cat:'Andar Bahar'},
  rou:{A:['RED','#e5343d'],B:['BLACK','#15151c'],N:'ZERO',pay:[100,100,100],cat:'Roulette'}};
@@ -282,7 +330,7 @@ function signal(rs,W,mem){
 
 function add(id,k,lab){
   var rs=R(id),p=signal(rs,cfg().win,memStr(id));
-  var e={r:k,pred:(p.cls==='good'||p.cls==='med')?{cls:p.cls,side:p.side,ps:p.ps}:{cls:p.cls}};
+  var e={r:k,ts:Date.now(),pred:(p.cls==='good'||p.cls==='med')?{cls:p.cls,side:p.side,ps:p.ps}:{cls:p.cls}};
   if(lab)e.l=lab;
   rs.push(e);save();render();
 }
@@ -354,31 +402,39 @@ function tagHtml(p){
   if(p.cls==='cool')return '<span class="tag" style="background:#b46bff">অপেক্ষা</span>';
   return '<span class="muted">সিগন্যাল নেই</span>';
 }
+var curC=null;
+function st_(l,v,c){return '<div class="stat"><span class="muted">'+l+'</span><b'+(c?' style="color:'+c+'"':'')+'>'+v+'</b></div>'}
+function sg(n){return (n>=0?'+':'')+fmt(n)}
+function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
 function renderHome(){
-  var pv=curP;
-  document.getElementById('provs').style.display=pv?'none':'';
-  document.getElementById('list').className=pv?'':'hide';
+  var pv=curP,H=S.h||[],net=0,rd=0,live=0;
+  H.forEach(function(h){net+=+h.net||0;rd+=+h.rounds||0});
+  Object.keys(S.r).forEach(function(k){live+=S.r[k].length});
+  $('dash').innerHTML=st_('সেভ করা সেশন',H.length)+st_('সেভ করা রাউন্ড',rd)+st_('নেট লাভ/লস',sg(net),net>=0?'var(--good)':'#ff6b6b')+st_('চলমান হাত (সেভ হয়নি)',live);
+  $('provs').style.display=pv?'none':'';
+  $('list').className=pv?'':'hide';
   if(!pv){
-    document.getElementById('provs').innerHTML=Object.keys(P).map(function(k){
+    $('provs').innerHTML=Object.keys(P).map(function(k){
       var n=Object.keys(G).filter(function(id){return G[id].pv===k}).length;
       return '<button class="gc prov" data-p="'+k+'"><b>'+P[k]+'</b><span class="muted">'+n+'টা গেম</span></button>'}).join('');
     return;
   }
-  document.getElementById('pname').textContent=P[pv];
-  var cats={};
-  Object.keys(G).forEach(function(id){
-    var g=G[id];if(g.pv!==pv)return;
-    var rs=S.r[id]||[],tl=(S.t[id]||'').length,p=signal(rs,cfg().win,memStr(id)),mini='';
+  $('pname').textContent=P[pv];
+  var cats=[],by={};
+  Object.keys(G).forEach(function(id){var g=G[id];if(g.pv!==pv)return;if(!by[g.cat]){by[g.cat]=[];cats.push(g.cat)}by[g.cat].push(id)});
+  if(!by[curC])curC=cats[0];
+  $('ctabs').innerHTML=cats.map(function(c){return '<button class="ct'+(c===curC?' on':'')+'" data-c="'+c+'">'+c+'</button>'}).join('');
+  $('menu').innerHTML='<div class="menu">'+by[curC].map(function(id){
+    var g=G[id],rs=S.r[id]||[],p=signal(rs,cfg().win,memStr(id)),mini='';
     rs.slice(-10).forEach(function(r){mini+='<i style="background:'+(r.r==='N'?'#16a34a':colr(g,r.r))+'"></i>'});
-    (cats[g.cat]=cats[g.cat]||[]).push('<button class="gc" data-id="'+id+'"><b>'+g.n+'</b><span class="muted">লাইভ '+rs.length+' · প্রশিক্ষণ '+tl+'</span><div class="mini">'+mini+'</div>'+(p.cls==='wait'?'<span class="muted">ডাটা জমছে</span>':tagHtml(p))+(p.side?' <b style="display:inline;font-size:13px;color:'+(colr(g,p.side)==='#15151c'?'#cfcfe0':colr(g,p.side))+'">'+g[p.side][0]+'</b>':'')+'</button>');
-  });
-  document.getElementById('menu').innerHTML=Object.keys(cats).map(function(c){return '<h2 class="cat">'+c+'</h2><div class="menu">'+cats[c].join('')+'</div>'}).join('');
+    return '<button class="gc" data-id="'+id+'" style="background:linear-gradient(90deg,'+g.A[1]+','+g.B[1]+') top/100% 4px no-repeat,var(--card)"><b>'+g.n+'</b><span class="muted">লাইভ '+rs.length+' · প্রশিক্ষণ '+(S.t[id]||'').length+'</span><div class="mini">'+mini+'</div>'+(p.cls==='wait'?'<span class="muted">ডাটা জমছে</span>':tagHtml(p))+(p.side?' <b style="display:inline;font-size:13px;color:'+(colr(g,p.side)==='#15151c'?'#cfcfe0':colr(g,p.side))+'">'+g[p.side][0]+'</b>':'')+'</button>'}).join('')+'</div>';
 }
 function render(){
   if(cur===null){renderHome();return}
   var id=cur,g=G[id],rs=R(id),W=cfg().win,p=signal(rs,W,memStr(id)),ca=0,cb=0,cn=0,tm=mode()==='train',T=S.t[id]||'';
   if(tm){ca=cntCh(T,'A');cb=cntCh(T,'B')}else rs.forEach(function(r){if(r.r==='A')ca++;else if(r.r==='B')cb++;else cn++});
   document.getElementById('gname').textContent=P[g.pv]+' · '+g.n;
+  $('gband').style.background='linear-gradient(90deg,'+g.A[1]+','+g.B[1]+')';var tb=$('tbl');if(document.activeElement!==tb)tb.value=S.tn[id]||'';
   var pl=function(c,t,n){return '<span class="pill"><b style="background:'+c+'">'+t+'</b>'+n+'</span>'};
   document.getElementById('pills').innerHTML='<span class="muted">#'+(tm?T.length:rs.length)+'</span>'+pl(g.A[1],g.A[0],ca)+pl(g.B[1],g.B[0],cb)+(g.N?pl('#16a34a',g.N,cn):'');
   var ls=tm?T.slice(-500).split('').map(function(c){return {r:c}}):rs.filter(function(r){return r.r!=='N'}).slice(-500),la=ls.filter(function(r){return r.r==='A'}).length,tot=ls.length;
@@ -440,7 +496,7 @@ function render(){
   if(p.rule)rows+='<tr><td>সক্রিয় নিয়ম</td><td>'+p.rule+'</td></tr>';
   rows+='<tr><td>স্মৃতি (প্রশিক্ষণ + লাইভ)</td><td>'+(T.length+seq.length)+' হাত ('+T.length+' + '+seq.length+')</td></tr>';
   document.getElementById('det').innerHTML=rows;
-  var vis=tm?'none':'';['sig','cBank','cPerf','cDet'].forEach(function(x){document.getElementById(x).style.display=vis});
+  var vis=tm?'none':'';['sig','cBank','cPerf','cDet','cSave'].forEach(function(x){document.getElementById(x).style.display=vis});
   document.getElementById('cTrain').style.display=tm?'':'none';
   [].forEach.call(document.querySelectorAll('#seg button'),function(b){b.style.background=(b.dataset.m===(tm?'train':'live'))?'#3b2f66':'#100d18'});
   if(tm){
@@ -454,7 +510,7 @@ function route(){
   var x=location.hash.slice(1);
   cur=Object.prototype.hasOwnProperty.call(G,x)?x:null;
   curP=cur?G[cur].pv:(Object.prototype.hasOwnProperty.call(P,x)?x:null);
-  document.getElementById('home').className=cur?'hide':'';
+  var stg=x==='settings';document.getElementById('home').className=(cur||stg)?'hide':'';document.getElementById('settings').className=stg?'':'hide';if(stg){curH=null;renderSet()}
   document.getElementById('game').className=cur?'':'hide';
   document.getElementById('trPaste').value='';
   render();window.scrollTo(0,0);
@@ -486,34 +542,159 @@ document.getElementById('exp').onclick=function(){
   a.download='pattern-ai-backup.json';a.click();
 };
 window.addEventListener('hashchange',route);
-var TKEY='Z5NJTWMQ4LXPS4AAJWAGZHUWPVBT3FJC',SKEY='pattern-ai-auth4',fails=0,lockTill=0;
-try{localStorage.removeItem('pattern-ai-key')}catch(e){}
-function unb32(s){var A='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567',v=0,n=0,o=[];for(var i=0;i<s.length;i++){v=((v<<5)|A.indexOf(s[i]))&4095;n+=5;if(n>=8){n-=8;o.push((v>>n)&255)}}return new Uint8Array(o)}
-function open_(){document.getElementById('login').className='hide';document.getElementById('app').className='';route()}
-/* TOTP (RFC 6238): 30s, 6 digits, one step of clock drift allowed */
+var curH=null;
+function ask(m,cb){$('mtx').textContent=m;$('mdl').className='';$('myes').onclick=function(){$('mdl').className='hide';cb()};$('mno').onclick=function(){$('mdl').className='hide'}}
+function p2(n){return (n<10?'0':'')+n}
+function dts(t){var d=new Date(t);return p2(d.getDate())+'/'+p2(d.getMonth()+1)+'/'+d.getFullYear()}
+function tms(t){var d=new Date(t);return p2(d.getHours())+':'+p2(d.getMinutes())}
+function dur(ms){var m=Math.max(0,Math.round(ms/60000));return m>=60?Math.floor(m/60)+' ঘণ্টা '+(m%60)+' মিনিট':m+' মিনিট'}
+function saveSession(id){
+  var rs=R(id),g=G[id],Rr=replay(id),pf=0,ls=0,now=Date.now();
+  Rr.log.forEach(function(e){if(e[2]>=0)pf+=e[2];else ls-=e[2]});
+  var st=(rs[0]&&rs[0].ts)||now;
+  S.sq=(S.sq||0)+1;
+  S.h.push({id:'s'+now.toString(36)+Math.random().toString(36).slice(2,8),no:S.sq,g:id,gn:P[g.pv]+' · '+g.n,tbl:S.tn[id]||'',st:st,en:now,
+    rounds:rs.length,entries:rs.filter(function(r){return r.r!=='N'}).length,w:Rr.w,l:Rr.l,t:Rr.t,pf:pf,ls:ls,net:pf-ls,b0:Rr.c.bal,b1:Rr.bal,
+    rs:JSON.parse(JSON.stringify(rs))});
+  var add='';rs.forEach(function(r){if(r.r!=='N')add+=r.r});
+  var m=(S.t[id]||'')+add;if(m.length>400000)m=m.slice(m.length-400000);S.t[id]=m;
+  S.r[id]=[];save();render();
+}
+function renderSet(){
+  var H=S.h||[],net=0;H.forEach(function(h){net+=+h.net||0});
+  if(curH){var h=H.filter(function(x){return x.id===curH})[0];if(h){showDet(h);return}curH=null}
+  $('hdet').className='hide';$('sMain').className='';
+  $('hsum').textContent=H.length?H.length+'টা সেশন · মোট নেট '+sg(net):'এখনো কোনো সেশন সেভ হয়নি।';
+  $('hlist').innerHTML=H.slice().reverse().map(function(h){
+    return '<button class="gc hi" data-h="'+esc(h.id)+'" style="width:100%;margin-top:8px"><b>Session '+p2(+h.no||0)+' · '+esc(h.gn)+'</b><span class="muted">'+dts(h.st)+' · '+(+h.rounds)+' রাউন্ড · '+dur(h.en-h.st)+'</span><div style="font-weight:700;color:'+(h.net>=0?'var(--good)':'#ff6b6b')+'">'+sg(+h.net||0)+'</div></button>'}).join('');
+  var lb=S.cfg.lb;$('bkn').textContent=lb?'শেষ ব্যাকআপ: '+dts(lb)+' '+tms(lb):'এখনো ব্যাকআপ নেওয়া হয়নি।';
+}
+function showDet(h){
+  var g=G[h.g],rows=[['Session নম্বর',p2(+h.no||0)],['তারিখ',dts(h.st)],['শুরু',tms(h.st)],['শেষ',tms(h.en)],['মোট কাজ করেছি',dur(h.en-h.st)],['টেবিল',esc(h.gn)+(h.tbl?' · '+esc(h.tbl):'')],['রাউন্ড',+h.rounds],['Pattern Entry',+h.entries],['জেতা / হারা / সমতা',(+h.w)+' / '+(+h.l)+' / '+(+h.t)],['মোট লাভ',fmt(+h.pf)],['মোট ক্ষতি',fmt(+h.ls)],['Net Profit/Loss',sg(+h.net)],['ব্যালেন্স',fmt(+h.b0)+' → '+fmt(+h.b1)]];
+  $('sMain').className='hide';var d=$('hdet');d.className='';
+  d.innerHTML='<button class="back" id="hback" aria-label="ফিরুন">←</button><div class="card" style="margin-top:10px"><table>'+rows.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>'}).join('')+'</table></div><div class="card"><h2>সম্পূর্ণ রেজাল্ট</h2>'+roadHtml(h.g,h.rs)+'<div class="muted" style="margin-top:8px">A = '+g.A[0]+', B = '+g.B[0]+(g.N?', N = '+g.N:'')+'</div><div style="word-break:break-all;margin-top:6px;letter-spacing:2px">'+h.rs.map(function(r){return esc(r.l||r.r)}).join(' ')+'</div></div>';
+  $('hback').onclick=function(){curH=null;renderSet()};
+}
+$('hlist').onclick=function(e){var t=e.target.closest('.hi');if(t){curH=t.dataset.h;renderSet()}};
+$('ctabs').onclick=function(e){var b=e.target.closest('.ct');if(b){curC=b.dataset.c;renderHome()}};
+$('gear').onclick=function(){location.hash='settings'};
+$('sback').onclick=function(){if(curH){curH=null;renderSet()}else location.hash=''};
+$('tbl').oninput=function(){if(cur){S.tn[cur]=this.value;save()}};
+$('snew').onclick=function(){
+  if(!cur)return;var n=R(cur).length,m=$('snm');
+  if(!n){m.textContent='সেভ করার মতো কোনো হাত নেই।';return}
+  ask('এই সেশনের '+n+'টা হাত সেভ করে নতুন সেশন শুরু করবেন? আগের তথ্য History-তে থেকে যাবে।',function(){saveSession(cur);$('snm').textContent='সেশন সেভ হয়েছে। নতুন সেশন শুরু।'});
+};
+$('bkp').onclick=function(){
+  var d={app:'ai-training-rashed',v:2,at:Date.now(),data:{r:S.r,t:S.t,h:S.h,sq:S.sq||0,tn:S.tn,cfg:S.cfg}};
+  var a=document.createElement('a'),n=new Date();
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));
+  a.download='ai-training-backup-'+n.getFullYear()+p2(n.getMonth()+1)+p2(n.getDate())+'-'+p2(n.getHours())+p2(n.getMinutes())+'.json';
+  document.body.appendChild(a);a.click();a.remove();
+  S.cfg.lb=Date.now();save();renderSet();
+};
+$('rfile').onchange=function(){
+  var f=this.files[0],inp=this,out=$('rmsg');if(!f)return;
+  var fr=new FileReader();
+  fr.onload=function(){
+    var o;inp.value='';
+    try{o=JSON.parse(fr.result)}catch(e){out.textContent='ফাইলটা পড়া যায়নি: এটা সঠিক ব্যাকআপ JSON নয়।';return}
+    if(o&&o.app==='ai-training-rashed'&&o.data)o=o.data;
+    if(!o||typeof o!=='object'||!(o.r||o.h||o.t)){out.textContent='এটা এই অ্যাপের ব্যাকআপ ফাইল নয়।';return}
+    var ids={};S.h.forEach(function(h){ids[h.id]=1});
+    var nw=0,dp=0;(o.h||[]).forEach(function(h){if(h&&h.id&&G[h.g]&&Array.isArray(h.rs)){if(ids[h.id])dp++;else nw++}});
+    ask('Restore করলে '+nw+'টা নতুন সেশন যোগ হবে, '+dp+'টা ডুপ্লিকেট বাদ যাবে। বর্তমান ডাটা মুছবে না, মার্জ হবে। এগিয়ে যাবেন?',function(){
+      (o.h||[]).forEach(function(h){if(h&&h.id&&G[h.g]&&Array.isArray(h.rs)&&!ids[h.id]){S.h.push(h);ids[h.id]=1}});
+      S.h.sort(function(a,b){return a.st-b.st});
+      var mx=+o.sq||0;S.h.forEach(function(h){if(+h.no>mx)mx=+h.no});S.sq=Math.max(S.sq||0,mx);
+      var tu=0,ru=0;
+      Object.keys(o.t||{}).forEach(function(k){var v=o.t[k];if(G[k]&&typeof v==='string'&&/^[AB]*$/.test(v)&&v.length>(S.t[k]||'').length){S.t[k]=v;tu++}});
+      Object.keys(o.r||{}).forEach(function(k){var v=o.r[k];if(G[k]&&Array.isArray(v)&&v.length&&!R(k).length){S.r[k]=v;ru++}});
+      Object.keys(o.tn||{}).forEach(function(k){if(G[k]&&!S.tn[k])S.tn[k]=String(o.tn[k]).slice(0,30)});
+      var c=o.cfg||{};['bal','base','win'].forEach(function(k){if(S.cfg[k]==null&&+c[k]>=0)S.cfg[k]=+c[k]});
+      if(c.pay&&!S.cfg.pay)S.cfg.pay=c.pay;
+      save();renderSet();
+      $('rmsg').textContent='Restore সম্পন্ন: নতুন সেশন '+nw+', ডুপ্লিকেট বাদ '+dp+', প্রশিক্ষণ স্মৃতি আপডেট '+tu+'টা গেমে, চলমান হাত '+ru+'টা গেমে।';
+    });
+  };
+  fr.readAsText(f);
+};
+
+/* ---- account: local registration, TOTP (RFC 6238), 12h idle session ---- */
+var AK='pattern-ai-acct',LK='pattern-ai-last',IDLE=43200000,fails=0,lockTill=0,A=null;
+try{A=JSON.parse(localStorage.getItem(AK))}catch(e){}
+function sA(){try{localStorage.setItem(AK,JSON.stringify(A))}catch(e){}}
+function unb32(s){var Z='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567',v=0,n=0,o=[];for(var i=0;i<s.length;i++){v=((v<<5)|Z.indexOf(s[i]))&4095;n+=5;if(n>=8){n-=8;o.push((v>>n)&255)}}return new Uint8Array(o)}
+function enb32(u){var Z='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567',v=0,n=0,o='';for(var i=0;i<u.length;i++){v=(v<<8)|u[i];n+=8;while(n>=5){n-=5;o+=Z[(v>>n)&31]}v&=(1<<n)-1}if(n>0)o+=Z[(v<<(5-n))&31];return o}
+function hex(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2)}).join('')}
+function unhex(s){var o=new Uint8Array(s.length/2);for(var i=0;i<o.length;i++)o[i]=parseInt(s.substr(i*2,2),16);return o}
+function hashPw(pw,salt){return crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']).then(function(k){return crypto.subtle.deriveBits({name:'PBKDF2',salt:salt,iterations:150000,hash:'SHA-256'},k,256)}).then(hex)}
 function totp(key,step){
   var m=new Uint8Array(8),n=step;for(var i=7;i>=0;i--){m[i]=n%256;n=Math.floor(n/256)}
   return crypto.subtle.sign('HMAC',key,m).then(function(s){var d=new Uint8Array(s),o=d[19]&15;
     var v=((d[o]&127)*16777216+d[o+1]*65536+d[o+2]*256+d[o+3])%1000000;return ('00000'+v).slice(-6)});
 }
-document.getElementById('lform').onsubmit=function(ev){
-  ev.preventDefault();
-  var $=function(i){return document.getElementById(i)},u=$('user').value.trim().toLowerCase(),code=$('otp').value.trim(),m=$('lmsg'),btn=$('lbtn');
-  if(!window.crypto||!crypto.subtle){m.textContent='লগইনের জন্য https লিংক থেকে খুলুন।';return}
-  if(Date.now()<lockTill){m.textContent='অনেকবার ভুল হয়েছে। ১ মিনিট পরে চেষ্টা করুন।';return}
-  btn.disabled=true;m.textContent='যাচাই হচ্ছে…';
-  function bad(){btn.disabled=false;$('otp').value='';if(++fails>=5){fails=0;lockTill=Date.now()+60000}m.textContent='তথ্য বা কোড ভুল। ফোনের সময় Automatic আছে কিনা দেখুন।'}
-  if(u!=='qsrashed'){bad();return}
-  crypto.subtle.importKey('raw',unb32(TKEY),{name:'HMAC',hash:'SHA-1'},false,['sign'])
-  .then(function(k){var t=Math.floor(Date.now()/30000);return Promise.all([totp(k,t-1),totp(k,t),totp(k,t+1)])})
-  .then(function(list){
-    if(list.indexOf(code)<0){bad();return}
-    btn.disabled=false;fails=0;m.textContent='';$('otp').value='';
-    try{sessionStorage.setItem(SKEY,'1')}catch(e){}open_()}).catch(bad);
+function chkCode(code){
+  if(!/^[0-9]{6}$/.test(code))return Promise.resolve(false);
+  return crypto.subtle.importKey('raw',unb32(A.sec),{name:'HMAC',hash:'SHA-1'},false,['sign']).then(function(k){
+    var t=Math.floor(Date.now()/30000),st=[t-1,t,t+1];
+    return Promise.all(st.map(function(x){return totp(k,x)})).then(function(l){
+      for(var i=0;i<3;i++)if(l[i]===code&&st[i]>(A.ls||0)){A.ls=st[i];sA();return true}
+      return false})});
+}
+function msg(t){$('lmsg').textContent=t}
+function sv(v){['fReg','fVer','fLog','fFor'].forEach(function(x){$(x).className=x===v?'fv':'fv hide'});msg('')}
+function guard(){
+  if(!window.crypto||!crypto.subtle){msg('এই ফিচারের জন্য https লিংক বা অ্যাপের ভেতর থেকে খুলুন।');return false}
+  if(Date.now()<lockTill){msg('অনেকবার ভুল হয়েছে। ১ মিনিট পরে চেষ্টা করুন।');return false}
+  return true;
+}
+function bad(t){if(++fails>=5){fails=0;lockTill=Date.now()+60000}msg(t)}
+function showVer(){$('sec').textContent=A.sec;$('otpl').href='otpauth://totp/AI%20Training:'+encodeURIComponent(A.u)+'?secret='+A.sec+'&issuer=AI%20Training&digits=6&period=30';sv('fVer')}
+function pwOk(p,p2_){if(p.length<6){msg('পাসওয়ার্ড কমপক্ষে ৬ অক্ষর দিন।');return false}if(p!==p2_){msg('পাসওয়ার্ড দুটি মিলছে না।');return false}return true}
+$('fReg').onsubmit=function(e){
+  e.preventDefault();if(!guard())return;
+  var u=$('ru').value.trim().toLowerCase(),p=$('rp').value;
+  if(u.length<3){msg('ইউজারনেম কমপক্ষে ৩ অক্ষর দিন।');return}
+  if(!pwOk(p,$('rp2').value))return;
+  var salt=crypto.getRandomValues(new Uint8Array(16)),sec=crypto.getRandomValues(new Uint8Array(20));
+  hashPw(p,salt).then(function(h){A={u:u,s:hex(salt),h:h,sec:enb32(sec),on:false,ls:0};sA();$('rp').value=$('rp2').value='';showVer()}).catch(function(){msg('রেজিস্ট্রেশন হয়নি, আবার চেষ্টা করুন।')});
 };
-document.getElementById('logout').onclick=function(){try{sessionStorage.removeItem(SKEY)}catch(e){}location.hash='';location.reload()};
-var ok=false;try{ok=sessionStorage.getItem(SKEY)==='1'}catch(e){}
-if(ok)open_();
+$('fVer').onsubmit=function(e){
+  e.preventDefault();if(!guard())return;
+  chkCode($('vc').value.trim()).then(function(ok){
+    if(!ok){bad('কোড ভুল বা মেয়াদ শেষ। Authenticator-এর নতুন কোড দিন ও ফোনের সময় Automatic আছে কিনা দেখুন।');return}
+    A.on=true;sA();$('vc').value='';fails=0;sv('fLog');msg('অ্যাকাউন্ট চালু হয়েছে। এবার লগইন করুন।')}).catch(function(){bad('যাচাই করা যায়নি।')});
+};
+$('fLog').onsubmit=function(e){
+  e.preventDefault();if(!guard())return;
+  var u=$('lu').value.trim().toLowerCase(),p=$('lp').value;
+  hashPw(p,unhex(A.s)).then(function(h){
+    if(u!==A.u||h!==A.h){bad('ইউজারনেম বা পাসওয়ার্ড ভুল।');return}
+    fails=0;$('lp').value='';touch(true);open_()}).catch(function(){bad('লগইন করা যায়নি।')});
+};
+$('fFor').onsubmit=function(e){
+  e.preventDefault();if(!guard())return;
+  var u=$('fu').value.trim().toLowerCase(),p=$('fp').value;
+  if(u!==A.u){bad('এই ইউজারনেম পাওয়া যায়নি।');return}
+  if(!pwOk(p,$('fp2').value))return;
+  chkCode($('fc').value.trim()).then(function(ok){
+    if(!ok){bad('Authenticator কোড ভুল বা মেয়াদ শেষ।');return}
+    var salt=crypto.getRandomValues(new Uint8Array(16));
+    return hashPw(p,salt).then(function(h){A.s=hex(salt);A.h=h;sA();$('fp').value=$('fp2').value=$('fc').value='';fails=0;sv('fLog');msg('নতুন পাসওয়ার্ড সেট হয়েছে। এবার লগইন করুন।')})}).catch(function(){bad('পাসওয়ার্ড বদলানো যায়নি।')});
+};
+$('toFor').onclick=function(){sv('fFor')};$('toLog').onclick=function(){sv('fLog')};
+function touch(f){var n=Date.now();if(f||n-(touch.t||0)>15000){touch.t=n;try{localStorage.setItem(LK,String(n))}catch(e){}}}
+function idleOk(){var l=0;try{l=+localStorage.getItem(LK)||0}catch(e){}return l>0&&Date.now()-l<IDLE}
+function outNow(){try{localStorage.removeItem(LK)}catch(e){}location.hash='';location.reload()}
+function live_(){return !$('app').classList.contains('hide')}
+['click','touchstart','keydown'].forEach(function(ev){document.addEventListener(ev,function(){if(live_())touch()},true)});
+setInterval(function(){if(live_()&&!idleOk())outNow()},60000);
+document.addEventListener('visibilitychange',function(){if(live_()&&!idleOk())outNow()});
+function open_(){$('login').className='hide';$('app').className='';route()}
+$('logout').onclick=outNow;
+if(!A)sv('fReg');else if(!A.on)showVer();else sv('fLog');
+if(A&&A.on&&idleOk()){touch(true);open_()}
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){})}</script></body>
 </html>
