@@ -75,7 +75,7 @@ textarea{width:100%;background:#100d18;color:var(--tx);border:1px solid var(--li
   <form id="lform" class="card">
     <img src="icon-512.png" alt="AI Training Rashed" width="200" height="200">
     <label for="user">Username</label><input id="user" autocomplete="username" autocapitalize="none" required>
-    <label for="pass">Password</label><input id="pass" type="password" autocomplete="current-password" required>
+    <div id="kbox" class="hide"><label for="skey">Setup key (এই ফোনে শুধু প্রথমবার)</label><input id="skey" type="password" autocomplete="off" autocapitalize="characters" style="width:100%"></div>
     <label for="otp">Authenticator কোড (৬ সংখ্যা)</label><input id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required>
     <button id="lbtn">লগইন</button>
     <div id="lmsg" class="muted" role="status"></div>
@@ -487,8 +487,11 @@ document.getElementById('exp').onclick=function(){
   a.download='pattern-ai-backup.json';a.click();
 };
 window.addEventListener('hashchange',route);
-var SALT='c1f9e2b5dffbfd7c5cad742a7efc8983',IV='e1bd1487f65e484d1c1cb806',BOX='d8b46197934e3f8dc5997dba2851a46dd0fd804967dd7fdce98a45ce0436f2cf5b94685b',ITER=600000,SKEY='pattern-ai-auth2',fails=0,lockTill=0;
-function bytes(x){return new Uint8Array(x.match(/../g).map(function(v){return parseInt(v,16)}))}
+var KHASH='c3fdba1f734b9ceff0c78c711c327f12c59e8c972ca4923ae4d90e4a17fc2734',SKEY='pattern-ai-auth3',KSTORE='pattern-ai-key',fails=0,lockTill=0;
+function savedKey(){try{return localStorage.getItem(KSTORE)||''}catch(e){return ''}}
+function showKeyBox(){document.getElementById('kbox').className=savedKey()?'hide':''}
+function unb32(s){var A='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567',v=0,n=0,o=[];for(var i=0;i<s.length;i++){v=((v<<5)|A.indexOf(s[i]))&4095;n+=5;if(n>=8){n-=8;o.push((v>>n)&255)}}return new Uint8Array(o)}
+function sha(s){return crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)).then(function(b){return [].map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2)}).join('')})}
 function open_(){document.getElementById('login').className='hide';document.getElementById('app').className='';route()}
 /* TOTP (RFC 6238): 30s, 6 digits, one step of clock drift allowed */
 function totp(key,step){
@@ -496,24 +499,25 @@ function totp(key,step){
   return crypto.subtle.sign('HMAC',key,m).then(function(s){var d=new Uint8Array(s),o=d[19]&15;
     var v=((d[o]&127)*16777216+d[o+1]*65536+d[o+2]*256+d[o+3])%1000000;return ('00000'+v).slice(-6)});
 }
-document.getElementById('lform').onsubmit=function(e){
-  e.preventDefault();
-  var $=function(i){return document.getElementById(i)},u=$('user').value.trim().toLowerCase(),p=$('pass').value,code=$('otp').value.trim(),m=$('lmsg'),btn=$('lbtn');
+document.getElementById('lform').onsubmit=function(ev){
+  ev.preventDefault();
+  var $=function(i){return document.getElementById(i)},u=$('user').value.trim().toLowerCase(),code=$('otp').value.trim(),m=$('lmsg'),btn=$('lbtn');
+  var key=savedKey()||$('skey').value.toUpperCase().replace(/[^A-Z2-7]/g,'');
   if(!window.crypto||!crypto.subtle){m.textContent='লগইনের জন্য https লিংক থেকে খুলুন।';return}
   if(Date.now()<lockTill){m.textContent='অনেকবার ভুল হয়েছে। ১ মিনিট পরে চেষ্টা করুন।';return}
   btn.disabled=true;m.textContent='যাচাই হচ্ছে…';
-  function bad(){btn.disabled=false;$('otp').value='';if(++fails>=5){fails=0;lockTill=Date.now()+60000}m.textContent='Username, Password বা কোড ভুল। ফোনের সময় Automatic আছে কিনা দেখুন।'}
-  crypto.subtle.importKey('raw',new TextEncoder().encode(u+'\n'+p),'PBKDF2',false,['deriveKey'])
-  .then(function(k){return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:bytes(SALT),iterations:ITER},k,{name:'AES-GCM',length:256},false,['decrypt'])})
-  .then(function(k){return crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(IV)},k,bytes(BOX))})
-  .then(function(s){return crypto.subtle.importKey('raw',s,{name:'HMAC',hash:'SHA-1'},false,['sign'])})
-  .then(function(k){var t=Math.floor(Date.now()/30000);return Promise.all([totp(k,t-1),totp(k,t),totp(k,t+1)])})
-  .then(function(list){
-    if(list.indexOf(code)<0){bad();return}
-    btn.disabled=false;fails=0;m.textContent='';$('pass').value='';$('otp').value='';
-    try{sessionStorage.setItem(SKEY,'1')}catch(e){}open_()})
-  .catch(bad);
+  function bad(){btn.disabled=false;$('otp').value='';if(++fails>=5){fails=0;lockTill=Date.now()+60000}m.textContent='তথ্য বা কোড ভুল। ফোনের সময় Automatic আছে কিনা দেখুন।'}
+  sha(key).then(function(x){
+    if(u!=='qsrashed'||x!==KHASH){bad();return}
+    return crypto.subtle.importKey('raw',unb32(key),{name:'HMAC',hash:'SHA-1'},false,['sign'])
+    .then(function(k){var t=Math.floor(Date.now()/30000);return Promise.all([totp(k,t-1),totp(k,t),totp(k,t+1)])})
+    .then(function(list){
+      if(list.indexOf(code)<0){bad();return}
+      btn.disabled=false;fails=0;m.textContent='';$('otp').value='';$('skey').value='';
+      try{localStorage.setItem(KSTORE,key);sessionStorage.setItem(SKEY,'1')}catch(e){}showKeyBox();open_()});
+  }).catch(bad);
 };
+showKeyBox();
 document.getElementById('logout').onclick=function(){try{sessionStorage.removeItem(SKEY)}catch(e){}location.hash='';location.reload()};
 var ok=false;try{ok=sessionStorage.getItem(SKEY)==='1'}catch(e){}
 if(ok)open_();
