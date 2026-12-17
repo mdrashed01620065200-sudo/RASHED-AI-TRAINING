@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#000000"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>AI Training Rashed</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{color-scheme:dark;--bg:#0c0a12;--card:#16121f;--line:#2a2338;--tx:#ece8f6;--mu:#8e87a6;--good:#2fd47a;--med:#f2b134;--no:#7d7794;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;line-height:1.5}
+main{max-width:520px;margin:0 auto;padding:12px}
+h1{font-size:19px;margin:4px 0 10px;display:flex;align-items:center;gap:10px}
+h2{font-size:15px;margin:0 0 8px}
+.back{background:#100d18;color:var(--tx);border:1px solid var(--line);border-radius:10px;width:38px;height:38px;font-size:20px;cursor:pointer}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.muted{color:var(--mu);font-size:13px}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;cursor:pointer;text-align:left;color:var(--tx);font:inherit}
+.gc b{display:block;font-size:17px;margin-bottom:2px}
+.gc .mini{display:flex;gap:3px;margin:8px 0 4px;min-height:12px}
+.gc .mini i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.tag{display:inline-block;border-radius:8px;padding:0 8px;font-size:12px;font-weight:700;color:#08101c}
+.pills{display:flex;gap:8px;align-items:center;margin-bottom:10px;font-weight:700;flex-wrap:wrap}
+.pill{display:flex;gap:5px;align-items:center;font-size:14px}
+.pill b{min-width:24px;height:24px;padding:0 5px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:12px}
+.board{background:#fff;border-radius:10px;overflow-x:auto;overflow-y:hidden;height:174px;border:2px solid #d9d9e3}
+.road{position:relative;height:168px;min-width:100%;background-image:linear-gradient(#d4d4de 1px,transparent 1px),linear-gradient(90deg,#d4d4de 1px,transparent 1px);background-size:28px 28px}
+.cell{position:absolute;width:22px;height:22px;margin:3px;border-radius:50%;border:3px solid;font-size:12px;line-height:16px;text-align:center;font-weight:700}
+.cell.f{color:#fff;line-height:22px}
+.cell u{position:absolute;left:-4px;right:-4px;top:50%;height:2px;margin-top:-1px;background:#16a34a;transform:rotate(-45deg)}
+.bd{position:absolute;top:-10px;right:-10px;width:14px;height:14px;border-radius:50%;font-size:9px;line-height:14px;text-align:center;font-style:normal;font-weight:700;color:#08101c}
+.bd.gok{background:var(--good)}.bd.gbad{background:#ff4d52;color:#fff}.bd.mok{background:var(--med)}.bd.mbad{background:#b46bff}
+.lg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px;font-size:12px;color:var(--mu)}
+.lg i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.sig{text-align:center;border-width:2px}
+.sig.good{border-color:var(--good)}.sig.med{border-color:var(--med)}.sig.cool{border-color:#b46bff}
+.cls{font-weight:700;font-size:15px}
+.good .cls{color:var(--good)}.med .cls{color:var(--med)}.no .cls,.wait .cls{color:var(--no)}.cool .cls{color:#b46bff}
+.res{font-size:46px;font-weight:700;line-height:1.15;margin:4px 0}
+.res.none{color:var(--no);font-size:28px;padding:12px 0}
+.bar{display:flex;height:26px;border-radius:13px;overflow:hidden;margin:10px 0 4px;background:var(--line)}
+.bar div{display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;min-width:0}
+.stk{margin-top:10px;padding:8px;border-radius:10px;background:#100d18;font-size:15px}
+.btns{display:grid;gap:8px;margin-bottom:12px}
+.btns button{border:1px solid var(--line);border-radius:12px;height:92px;font:700 clamp(15px,4.4vw,21px) inherit;font-family:inherit;cursor:pointer;letter-spacing:.5px;color:#fff}
+.btns button:active{transform:scale(.97)}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{background:#100d18;border-radius:10px;padding:8px 10px}
+.stat b{display:block;font-size:20px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td{padding:4px 0;border-bottom:1px solid var(--line)}td:last-child{text-align:right;color:var(--mu)}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tools button{background:#100d18;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font:inherit;font-size:13px;cursor:pointer}
+.tools label{font-size:13px;color:var(--mu)}
+.tools input{width:84px;background:#100d18;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:6px;font:inherit}
+.warn{background:#2a2110;border:1px solid #5a4516;color:#f2d28a;border-radius:10px;padding:8px 10px;font-size:13px;margin-top:10px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.seg button{border:1px solid var(--line);color:var(--tx);border-radius:12px;padding:10px;font:inherit;font-weight:700;cursor:pointer;background:#100d18}
+textarea{width:100%;background:#100d18;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:8px;font:inherit}
+.hide{display:none!important}
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+#lform{width:100%;max-width:340px;display:flex;flex-direction:column;gap:8px}
+#lform img{align-self:center;border-radius:16px}
+#lform input{background:#100d18;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:11px;font:inherit;font-size:16px}
+#lform button{background:#f2b134;color:#1a1204;border:0;border-radius:10px;padding:12px;font:inherit;font-weight:700;cursor:pointer;margin-top:6px}
+.top{display:flex;gap:10px;align-items:center;margin-bottom:12px}.top h1{margin:0}.top img{border-radius:12px}
+.top button{margin-left:auto;background:#100d18;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font:inherit;font-size:13px}
+.prov{padding:28px 14px;border-color:#6b5320}
+.cat{margin:14px 0 8px;color:#f2b134}
+</style>
+</head>
+<body>
+<section id="login">
+  <form id="lform" class="card">
+    <img src="icon-512.png" alt="AI Training Rashed" width="200" height="200">
+    <label for="user">Username</label><input id="user" autocomplete="username" autocapitalize="none" required>
+    <label for="pass">Password</label><input id="pass" type="password" autocomplete="current-password" required>
+    <button id="lbtn">লগইন</button>
+    <div id="lmsg" class="muted" role="status"></div>
+  </form>
+</section>
+<main id="app" class="hide">
+<section id="home">
+  <header class="top"><img src="icon-192.png" alt="" width="52" height="52"><div><h1>AI Training Rashed</h1><div class="muted">Gaming Pattern History</div></div><button id="logout">লগআউট</button></header>
+  <div id="provs" class="menu"></div>
+  <div id="list" class="hide"><h1><button class="back" id="lback" aria-label="ফিরুন">←</button><span id="pname"></span></h1><div id="menu"></div></div>
+  <p class="muted" style="margin-top:14px">এই অ্যাপ শুধু আপনার হাতে ঢোকানো ফল গোনে। কোনো ক্যাসিনো সাইটের সঙ্গে যুক্ত নয় এবং নিজে বাজি ধরে না।</p>
+</section>
+
+<section id="game" class="hide">
+  <h1><button class="back" id="back" aria-label="ফিরুন">←</button><span id="gname"></span></h1>
+  <div class="seg" id="seg"><button data-m="train">প্রশিক্ষণ</button><button data-m="live">সিগন্যাল (লাইভ)</button></div>
+  <div class="card">
+    <div class="pills" id="pills"></div>
+    <div id="stbar"></div>
+    <div id="road" style="margin-top:10px"></div>
+    <div class="lg"><span><i style="background:var(--good)"></i>GOOD সঠিক ✓</span><span><i style="background:#ff4d52"></i>GOOD ভুল ✗</span><span><i style="background:var(--med)"></i>MEDIUM সঠিক ✓</span><span><i style="background:#b46bff"></i>MEDIUM ভুল ✗</span></div>
+  </div>
+  <div id="sig" class="card sig wait"></div>
+  <div class="btns" id="btns"></div>
+
+  <div class="card" id="cTrain"><h2>প্রশিক্ষণ স্মৃতি</h2><div class="grid" id="trStat"></div>
+  <div class="muted" id="trMap" style="margin:8px 0"></div>
+  <textarea id="trPaste" rows="3" placeholder="এখানে ফল পেস্ট করুন, যেমন: ABBAABBAAB…"></textarea>
+  <div class="tools" style="margin-top:8px"><button id="trAdd">পেস্ট করা ডাটা যোগ করুন</button><button id="trClr">প্রশিক্ষণ মুছুন</button></div>
+  <div class="muted" id="trNote" style="margin-top:8px"></div></div>
+  <div class="card" id="cBank"><h2>ব্যালেন্স ও স্টেক</h2><div class="grid" id="bank"></div><div id="bankNote"></div><table id="ledger" style="margin-top:10px"></table>
+  <div class="tools" style="margin-top:10px">
+    <label>শুরুর ব্যালেন্স <input id="cfgBal" type="number" min="1"></label>
+    <label>বেস স্টেক <input id="cfgBase" type="number" min="1"></label>
+    <label>বিশ্লেষণ উইন্ডো (শেষ কত হাত, ০ = সব) <input id="cfgWin" type="number" min="0" max="500"></label>
+    <label id="lPA"></label><label id="lPB"></label><label id="lPN"></label>
+  </div>
+  <div class="muted" style="margin-top:8px">শুধু GOOD ও MEDIUM সিগন্যালে স্টেক ধরা হয়। জিতলে লাভ হয় ও স্টেক বেস-এ ফেরে। হারলে বা সমতা (TIE, ZERO, TRIPLE) এলে পরের স্টেক ডাবল হয়। সমতায় টাকা শুধু "কাটা %" অনুযায়ী কাটে। এই পেআউট ও কাটা % আপনার নিজের টেবিলের নিয়মের সঙ্গে মিলিয়ে নিন।</div></div>
+
+  <div class="card" id="cPerf"><h2>পারফরম্যান্স</h2><div class="grid" id="perf"></div><div id="perfNote"></div></div>
+  <div class="card" id="cDet"><h2>বিশ্লেষণের বিস্তারিত</h2><table id="det"></table></div>
+  <div class="card"><div class="tools"><button id="undo">শেষটা মুছুন</button><button id="exp">ব্যাকআপ (ডাউনলোড)</button><button id="clr">এই গেমের সব মুছুন</button></div></div>
+  <p class="muted">প্রতিটা হাত স্বাধীন, আগের ফল পরের ফল ঠিক করে না। সিগন্যাল শুধু ইতিহাসের হিসাব, লাভের নিশ্চয়তা নয়। পারফরম্যান্স অংশ দেখে নিজে যাচাই করুন।</p>
+</section>
+</main>
+
+<script>
+var KEY='pattern-ai-multi-v1',MIN=10,S={r:{},cfg:{}};
+try{S=JSON.parse(localStorage.getItem(KEY)||'{"r":{},"cfg":{}}')}catch(e){}
+S.r=S.r||{};S.cfg=S.cfg||{};S.t=S.t||{};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){alert('সেভ হয়নি: ফোনের ব্রাউজারে জায়গা শেষ। ব্যাকআপ নামিয়ে কিছু প্রশিক্ষণ ডাটা মুছুন।')}}
+var P={evo:'Evolution',pp:'Pragmatic Play'},G={};
+var T={bac:{A:['PLAYER','#2f6bff'],B:['BANKER','#e5343d'],N:'TIE',pay:[100,95,0],cat:'Baccarat'},
+ dt:{A:['DRAGON','#2f6bff'],B:['TIGER','#e5343d'],N:'TIE',pay:[100,100,50],cat:'Dragon Tiger ও Football'},
+ fs:{A:['HOME','#e5343d'],B:['AWAY','#2f6bff'],N:'DRAW',pay:[100,100,50],cat:'Dragon Tiger ও Football'},
+ sic:{A:['BIG','#d49a22'],B:['SMALL','#3f9a3a'],N:'TRIPLE',pay:[100,100,100],cat:'Sic Bo ও Dice'},
+ dice:{A:['PLAYER','#2f6bff'],B:['BANKER','#e5343d'],N:'TIE',pay:[100,100,10],cat:'Sic Bo ও Dice'},
+ fan:{A:['BIG','#d49a22'],B:['SMALL','#3f9a3a'],N:null,pay:[100,100,0],dig:1,cat:'Fan Tan'},
+ ab:{A:['ANDAR','#e0872b'],B:['BAHAR','#2f9fb8'],N:null,pay:[100,100,0],cat:'Andar Bahar'},
+ rou:{A:['RED','#e5343d'],B:['BLACK','#15151c'],N:'ZERO',pay:[100,100,100],cat:'Roulette'}};
+function addG(pv,id,type,name){var o={n:name,pv:pv},t=T[type];for(var k in t)o[k]=t[k];G[id]=o}
+addG('evo','bac','bac',"Baccarat");
+addG('evo','evo_speedbac','bac',"Speed Baccarat");
+addG('evo','evo_lightbac','bac',"Lightning Baccarat");
+addG('evo','evo_goldbac','bac',"Golden Wealth Baccarat");
+addG('evo','evo_peekbac','bac',"Peek Baccarat");
+addG('evo','dt','dt',"Dragon Tiger");
+addG('evo','evo_fs','fs',"Football Studio");
+addG('evo','sic','sic',"Super Sic Bo");
+addG('evo','bb','dice',"Bac Bo");
+addG('evo','fan','fan',"Fan Tan");
+addG('evo','ab','ab',"Super Andar Bahar");
+addG('evo','rou','rou',"Roulette");
+addG('evo','evo_speedrou','rou',"Speed Roulette");
+addG('evo','evo_autorou','rou',"Auto Roulette");
+addG('evo','evo_immrou','rou',"Immersive Roulette");
+addG('evo','evo_lightrou','rou',"Lightning Roulette");
+addG('evo','evo_xxxrou','rou',"XXXtreme Lightning Roulette");
+addG('evo','evo_goldrou','rou',"Gold Vault Roulette");
+addG('evo','evo_firerou','rou',"Fireball Roulette");
+addG('evo','evo_reddoor','rou',"Red Door Roulette");
+addG('pp','pp_bac','bac',"Baccarat");
+addG('pp','pp_speedbac','bac',"Speed Baccarat");
+addG('pp','pp_megabac','bac',"Mega Baccarat");
+addG('pp','pp_fort6','bac',"Fortune 6 Baccarat");
+addG('pp','pp_super8','bac',"Super 8 Baccarat");
+addG('pp','pp_dt','dt',"Dragon Tiger");
+addG('pp','pp_megasic','sic',"Mega Sic Bo");
+addG('pp','pp_sicbac','dice',"Mega Sic Bac");
+addG('pp','pp_rou','rou',"Roulette");
+addG('pp','pp_speedrou','rou',"Speed Roulette");
+addG('pp','pp_automega','rou',"Auto Mega Roulette");
+addG('pp','pp_megarou','rou',"Mega Roulette");
+addG('pp','pp_powerup','rou',"PowerUP Roulette");
+addG('pp','pp_fortrou','rou',"Fortune Roulette");
+addG('pp','pp_olyrou','rou',"Gates of Olympus Roulette");
+addG('pp','pp_rou3000','rou',"Mega Roulette 3000");
+var cur=null;
+function R(id){return S.r[id]||(S.r[id]=[])}
+var curP=null;
+function pct(x){return Math.round(x*100)}
+function fmt(x){return (Math.round(x*100)/100).toString()}
+function cfg(){var c=S.cfg;return {bal:c.bal>0?c.bal:2500,base:c.base>0?c.base:20,win:c.win>=0&&c.win!==undefined?c.win:60}}
+function pay(id){var p=(S.cfg.pay||{})[id];return p||G[id].pay}
+function colr(g,k){return k==='A'?g.A[1]:g.B[1]}
+
+function mode(){return S.cfg.mode==='train'?'train':'live'}
+function cntCh(s,c){var n=0,x=c.charCodeAt(0);for(var i=0;i<s.length;i++)if(s.charCodeAt(i)===x)n++;return n}
+function memStr(id){var t=S.t[id]||'',l='';R(id).forEach(function(r){if(r.r!=='N')l+=r.r});return t+l}
+function memSig(M){
+  var N=M.length,pA=cntCh(M,'A')/N,best=null;
+  for(var k=2;k<=8;k++){
+    var ctx=M.slice(N-k),nA=0,nB=0,pos=M.indexOf(ctx);
+    while(pos!==-1&&pos+k<N){if(M.charCodeAt(pos+k)===65)nA++;else nB++;pos=M.indexOf(ctx,pos+1)}
+    var n=nA+nB;if(n<20)continue;
+    var side=nA>=nB?'A':'B',hit=side==='A'?nA:nB,p0=side==='A'?pA:1-pA;
+    var z=(hit-n*p0)/Math.sqrt(n*p0*(1-p0));
+    var y={k:k,n:n,side:side,hit:hit,p:hit/n,z:z};
+    if(!best||y.z>best.z)best=y;
+  }
+  if(!best)return {cls:'no',why:'স্মৃতিতে ('+N+' হাত) শেষ ফলগুলোর মতো পরিস্থিতি যথেষ্ট বার আসেনি।'};
+  var cls='no';
+  if(best.p>=0.62&&best.n>=40&&best.z>=2.6)cls='good';
+  else if(best.p>=0.57&&best.n>=20&&best.z>=1.6)cls='med';
+  if(cls==='no')return {cls:'no',why:'স্মৃতিতে ('+N+' হাত) এই পরিস্থিতির পর কোনো স্পষ্ট ঝোঁক নেই (সেরা: '+pct(best.p)+'%, '+best.n+' নমুনা)।'};
+  var ps=(best.hit+1)/(best.n+2);
+  return {cls:cls,side:best.side,ps:ps,k:best.n,hit:best.hit,rule:'স্মৃতি: শেষ '+best.k+' ফল',txt:'স্মৃতি ('+N+' হাত): শেষ '+best.k+' ফলের মতো পরিস্থিতি '+best.n+' বার এসেছিল, এর পরে '+best.hit+' বার এই পক্ষ এসেছে (সাধারণ হারের চেয়ে z='+(Math.round(best.z*10)/10)+')'};
+}
+function runsOf(h){var R=[],c=1;for(var i=1;i<h.length;i++){if(h[i]===h[i-1])c++;else{R.push(c);c=1}}return {R:R,c:c}}
+function runPat(h){
+  var o=runsOf(h),R=o.R,c=o.c,k=R.length,last=h[h.length-1],best=null;
+  for(var p=1;p<=3;p++){
+    var need=p===1?3:2*p;
+    if(k<need)continue;
+    var ok=true;
+    for(var i=k-need+p;i<k;i++){if(R[i]!==R[i-p]){ok=false;break}}
+    if(!ok)continue;
+    var tgt=R[k-p];
+    if(c>tgt)continue;
+    var rep=need;
+    while(k-rep-1>=0&&R[k-rep-1]===R[k-rep-1+p])rep++;
+    var cyc=Math.floor(rep/p),cls='no';
+    if(p===1){if(rep>=5)cls='good';else if(rep>=3)cls='med'}
+    else{if(cyc>=3)cls='good';else if(cyc>=2)cls='med'}
+    if(cls==='no')continue;
+    var seg=R.slice(k-p).join('-'),score=cyc+(p===1?0.01:0);
+    var nm=(p===1?(tgt+'-'+tgt+' ধারা ('+rep+' বার)'):(seg+' চক্র ('+cyc+' বার)'));
+    if(!best||score>best.score)best={side:c<tgt?last:(last==='A'?'B':'A'),cls:cls,name:nm,score:score,c:c,tgt:tgt};
+  }
+  return best;
+}
+function backtest(h){
+  var n=h.length,s=Math.max(12,n-120),hit=0,tot=0;
+  for(var i=s;i<n;i++){var x=runPat(h.slice(0,i));if(x){tot++;if(x.side===h[i])hit++}}
+  return [hit,tot];
+}
+function signal(rs,W,mem){
+  var seq=[];
+  rs.forEach(function(r){if(r.r!=='N')seq.push(r.r)});
+  var n=seq.length;
+  if(n<MIN)return {cls:'wait',n:n};
+  var h=W>0?seq.slice(-W):seq,m=h.length,last=h[m-1],opp=last==='A'?'B':'A';
+  var f=0,lf=-1;
+  for(var i=rs.length-1;i>=0;i--){var p=rs[i].pred;if(!p||!p.side)continue;if(rs[i].r!==p.side){f++;if(lf<0)lf=i}else break}
+  if(f>=2){var hs=0;for(var i=lf+1;i<rs.length;i++)if(rs[i].r!=='N')hs++;if(hs<4)return {cls:'cool',n:n,f:f}}
+  var out=null,why='কোনো ধারা বা প্যাটার্ন চলছে না।';
+  if(mem&&mem.length>=100){var mr=memSig(mem);if(mr.cls!=='no')out=mr;else why=mr.why}
+  var rp=out?null:runPat(h);
+  if(rp){
+    var bt=backtest(h),hit=bt[0],tot=bt[1],pr=tot>=6?(hit+1)/(tot+2):0.5;
+    if(tot>=8&&pr<0.45)why='ধারা ('+rp.name+') আছে, কিন্তু শেষ কিছু হাতে এটা বারবার ভেঙেছে ('+hit+'/'+tot+' সঠিক), তাই সিগন্যাল নেই।';
+    else out={cls:rp.cls,side:rp.side,ps:pr,k:tot,hit:hit,rule:rp.name,txt:'ধারা: '+rp.name+' · '+(rp.c<rp.tgt?'ধারা চলার কথা':'ধারা ভাঙার কথা')+' · এই নিয়মের শেষ রেকর্ড: '+(tot?hit+'/'+tot+' সঠিক':'যথেষ্ট নেই')};
+  }
+  if(!out){
+    var L=1;for(var i=m-2;i>=0&&h[i]===last;i--)L++;
+    var cands=[];
+    if(L>=3){
+      var c=0,r=0;
+      for(var t=L;t<m;t++){
+        var ok=true;for(var q=1;q<=L;q++){if(h[t-q]!==h[t-1]){ok=false;break}}
+        if(ok&&(t-L-1<0||h[t-L-1]!==h[t-1])){if(h[t]===h[t-1])c++;else r++}
+      }
+      cands.push({name:'টানা '+L+' বার '+last,c:c,r:r,cont:last,rev:opp});
+    }
+    var best=null;
+    cands.forEach(function(x){
+      var k=x.c+x.r;if(k<3)return;
+      var p=(x.c+1)/(k+2),st=Math.max(p,1-p),side=p>=0.5?x.cont:x.rev;
+      var y={name:x.name,side:side,st:st,k:k,hit:side===x.cont?x.c:x.r,same:side===x.cont};
+      if(!best||y.st>best.st)best=y;
+    });
+    if(best){
+      var cls='no';
+      if(best.st>=0.65&&best.k>=5)cls='good';else if(best.st>=0.57)cls='med';
+      if(cls!=='no')out={cls:cls,side:best.side,ps:best.st,k:best.k,hit:best.hit,rule:best.name,txt:best.name+': শেষ '+m+' হাতে এমন '+best.k+' বারের মধ্যে '+best.hit+' বার '+(best.same?'ধারা চলেছে':'উল্টো এসেছে')};
+    }
+  }
+  if(!out)return {cls:'no',n:n,why:why};
+  var sides=[];
+  for(var i=rs.length-1;i>=0&&sides.length<2;i--){var p=rs[i].pred;if(p&&p.side)sides.push(p.side)}
+  if(sides.length===2&&sides[0]===out.side&&sides[1]===out.side)return {cls:'no',n:n,why:'একই দিকে টানা ২টা সিগন্যাল হয়ে গেছে, তাই এবার অপেক্ষা।'};
+  out.pA=out.side==='A'?out.ps:1-out.ps;out.n=n;out.W=m;
+  return out;
+}
+
+function add(id,k,lab){
+  var rs=R(id),p=signal(rs,cfg().win,memStr(id));
+  var e={r:k,pred:(p.cls==='good'||p.cls==='med')?{cls:p.cls,side:p.side,ps:p.ps}:{cls:p.cls}};
+  if(lab)e.l=lab;
+  rs.push(e);save();render();
+}
+function roadHtml(id,rs){
+  var g=G[id],occ={},cells=[],L=-1,c=0,r=0,last=null,tail=false,lc=null;
+  rs.forEach(function(h,i){
+    if(h.r==='N'){if(lc)lc.t++;return}
+    if(last===null||h.r!==last){L++;c=L;r=0;tail=false}
+    else if(!tail&&r<5&&!occ[c+','+(r+1)]){r++}
+    else{tail=true;c++}
+    var x={c:c,r:r,s:h.r,t:0,i:i};occ[c+','+r]=x;cells.push(x);lc=x;last=h.r;
+  });
+  var mc=0;cells.forEach(function(x){if(x.c>mc)mc=x.c});
+  var W=Math.max(mc+2,12)*28,o='<div class="board" id="board"><div class="road" style="width:'+W+'px">';
+  cells.forEach(function(x){
+    var rd=rs[x.i],b='',col=colr(g,x.s);
+    if(rd.pred&&rd.pred.side){var ok=rd.pred.side===rd.r,gd=rd.pred.cls==='good';b='<i class="bd '+(gd?'g':'m')+(ok?'ok':'bad')+'">'+(ok?'✓':'✗')+'</i>'}
+    var st=g.dig?'background:'+col+';border-color:'+col:'border-color:'+col;
+    o+='<div class="cell'+(g.dig?' f':'')+'" style="left:'+(x.c*28)+'px;top:'+(x.r*28)+'px;'+st+'">'+(g.dig?(rd.l||''):'')+(x.t?'<u></u>':'')+b+'</div>';
+  });
+  return o+'</div></div>';
+}
+function replay(id){
+  var c=cfg(),p=pay(id),bal=c.bal,st=c.base,w=0,l=0,t=0,low=bal,bust=false,log=[];
+  R(id).forEach(function(r){
+    var P=r.pred;if(!P||!P.side||bust)return;
+    var s=Math.min(st,bal);if(s<=0){bust=true;return}
+    if(r.r==='N'){var d=s*p[2]/100;bal-=d;t++;st=st*2;log.push(['সমতা',s,-d,bal])}
+    else if(P.side===r.r){var gn=s*(P.side==='A'?p[0]:p[1])/100;bal+=gn;w++;st=c.base;log.push(['জিত',s,gn,bal])}
+    else{bal-=s;l++;st=st*2;log.push(['হার',s,-s,bal])}
+    if(bal<low)low=bal;
+    if(bal<=0){bal=0;bust=true}
+  });
+  return {log:log,c:c,bal:bal,st:Math.min(st,bal),rawst:st,w:w,l:l,t:t,low:low,bust:bust};
+}
+function bank(id,p,el){
+  var Rr=replay(id),c=Rr.c,diff=Rr.bal-c.bal,lg=Rr.log,off=Math.max(0,lg.length-15),lr='';
+  for(var i=lg.length-1;i>=off;i--){var e=lg[i];lr+='<tr><td>#'+(i+1)+' '+e[0]+' (স্টেক '+fmt(e[1])+')</td><td>'+(e[2]>=0?'+':'')+fmt(e[2])+' → '+fmt(e[3])+'</td></tr>'}
+  document.getElementById('ledger').innerHTML=lg.length?'<tr><td><b>খতিয়ান (শেষ ১৫টা)</b></td><td></td></tr>'+lr:'';
+  document.getElementById('bank').innerHTML=
+    '<div class="stat"><span class="muted">বর্তমান ব্যালেন্স</span><b>'+fmt(Rr.bal)+'</b></div>'+
+    '<div class="stat"><span class="muted">মোট লাভ/লস</span><b style="color:'+(diff>=0?'var(--good)':'#ff6b6b')+'">'+(diff>=0?'+':'')+fmt(diff)+'</b></div>'+
+    '<div class="stat"><span class="muted">পরের স্টেক</span><b>'+(Rr.bust?'—':fmt(Rr.st))+'</b></div>'+
+    '<div class="stat"><span class="muted">জেতা / হারা / সমতা</span><b>'+Rr.w+' / '+Rr.l+' / '+Rr.t+'</b></div>'+
+    '<div class="stat"><span class="muted">সর্বনিম্ন ব্যালেন্স</span><b>'+fmt(Rr.low)+'</b></div>';
+  var note='';
+  if(Rr.bust)note='ব্যালেন্স শেষ। শুরুর ব্যালেন্স বদলান বা এই গেমের সব মুছুন।';
+  else if(Rr.rawst>Rr.bal)note='পরের ডাবল স্টেক ব্যালেন্সের চেয়ে বেশি, তাই বাকি সবটাই ধরা হবে।';
+  else if(Rr.st>Rr.bal*0.25)note='ঝুঁকি বেশি: পরের স্টেক ব্যালেন্সের ২৫%-এর বেশি। ডাবল করে চললে হারের ধারা দ্রুত ব্যালেন্স শেষ করতে পারে।';
+  document.getElementById('bankNote').innerHTML=note?'<div class="warn">'+note+'</div>':'';
+  if((p.cls==='good'||p.cls==='med')&&!Rr.bust)el.insertAdjacentHTML('beforeend','<div class="stk">এই হাতে ধরুন: <b>'+fmt(Rr.st)+'</b> কয়েন</div>');
+  var g=G[id],pp=pay(id),ids=[['cfgBal',c.bal],['cfgBase',c.base],['cfgWin',c.win],['cfgPA',pp[0]],['cfgPB',pp[1]],['cfgPN',pp[2]]];
+  document.getElementById('lPA').innerHTML=g.A[0]+' লাভ % <input id="cfgPA" type="number" min="1">';
+  document.getElementById('lPB').innerHTML=g.B[0]+' লাভ % <input id="cfgPB" type="number" min="1">';
+  document.getElementById('lPN').innerHTML=(g.N||'সমতা')+' কাটা % <input id="cfgPN" type="number" min="0" max="100">';
+  ids.forEach(function(a){var i=document.getElementById(a[0]);if(document.activeElement!==i)i.value=a[1];i.onchange=cfgSave});
+}
+function cfgSave(){
+  var v=function(id){return +document.getElementById(id).value};
+  var b=v('cfgBal'),s=v('cfgBase'),w=v('cfgWin'),a=v('cfgPA'),bb=v('cfgPB'),n=v('cfgPN');
+  if(!(b>0&&s>0&&w>=0&&a>0&&bb>0&&n>=0))return;
+  S.cfg.bal=b;S.cfg.base=s;S.cfg.win=w;
+  S.cfg.pay=S.cfg.pay||{};S.cfg.pay[cur]=[a,bb,n];
+  save();render();
+}
+function tagHtml(p){
+  if(p.cls==='good')return '<span class="tag" style="background:var(--good)">GOOD</span>';
+  if(p.cls==='med')return '<span class="tag" style="background:var(--med)">MEDIUM</span>';
+  if(p.cls==='cool')return '<span class="tag" style="background:#b46bff">অপেক্ষা</span>';
+  return '<span class="muted">সিগন্যাল নেই</span>';
+}
+function renderHome(){
+  var pv=curP;
+  document.getElementById('provs').style.display=pv?'none':'';
+  document.getElementById('list').className=pv?'':'hide';
+  if(!pv){
+    document.getElementById('provs').innerHTML=Object.keys(P).map(function(k){
+      var n=Object.keys(G).filter(function(id){return G[id].pv===k}).length;
+      return '<button class="gc prov" data-p="'+k+'"><b>'+P[k]+'</b><span class="muted">'+n+'টা গেম</span></button>'}).join('');
+    return;
+  }
+  document.getElementById('pname').textContent=P[pv];
+  var cats={};
+  Object.keys(G).forEach(function(id){
+    var g=G[id];if(g.pv!==pv)return;
+    var rs=S.r[id]||[],tl=(S.t[id]||'').length,p=signal(rs,cfg().win,memStr(id)),mini='';
+    rs.slice(-10).forEach(function(r){mini+='<i style="background:'+(r.r==='N'?'#16a34a':colr(g,r.r))+'"></i>'});
+    (cats[g.cat]=cats[g.cat]||[]).push('<button class="gc" data-id="'+id+'"><b>'+g.n+'</b><span class="muted">লাইভ '+rs.length+' · প্রশিক্ষণ '+tl+'</span><div class="mini">'+mini+'</div>'+(p.cls==='wait'?'<span class="muted">ডাটা জমছে</span>':tagHtml(p))+(p.side?' <b style="display:inline;font-size:13px;color:'+(colr(g,p.side)==='#15151c'?'#cfcfe0':colr(g,p.side))+'">'+g[p.side][0]+'</b>':'')+'</button>');
+  });
+  document.getElementById('menu').innerHTML=Object.keys(cats).map(function(c){return '<h2 class="cat">'+c+'</h2><div class="menu">'+cats[c].join('')+'</div>'}).join('');
+}
+function render(){
+  if(cur===null){renderHome();return}
+  var id=cur,g=G[id],rs=R(id),W=cfg().win,p=signal(rs,W,memStr(id)),ca=0,cb=0,cn=0,tm=mode()==='train',T=S.t[id]||'';
+  if(tm){ca=cntCh(T,'A');cb=cntCh(T,'B')}else rs.forEach(function(r){if(r.r==='A')ca++;else if(r.r==='B')cb++;else cn++});
+  document.getElementById('gname').textContent=P[g.pv]+' · '+g.n;
+  var pl=function(c,t,n){return '<span class="pill"><b style="background:'+c+'">'+t+'</b>'+n+'</span>'};
+  document.getElementById('pills').innerHTML='<span class="muted">#'+(tm?T.length:rs.length)+'</span>'+pl(g.A[1],g.A[0],ca)+pl(g.B[1],g.B[0],cb)+(g.N?pl('#16a34a',g.N,cn):'');
+  var ls=tm?T.slice(-500).split('').map(function(c){return {r:c}}):rs.filter(function(r){return r.r!=='N'}).slice(-500),la=ls.filter(function(r){return r.r==='A'}).length,tot=ls.length;
+  document.getElementById('stbar').innerHTML=tot?'<div class="bar"><div style="width:'+pct(la/tot)+'%;background:'+g.A[1]+'">'+g.A[0]+' '+pct(la/tot)+'%</div><div style="width:'+(100-pct(la/tot))+'%;background:'+g.B[1]+'">'+g.B[0]+' '+(100-pct(la/tot))+'%</div></div>':'';
+  var rv=tm?T.slice(-150).split('').map(function(c){return {r:c}}):rs;document.getElementById('road').innerHTML=rv.length?roadHtml(id,rv):'<div class="muted">এখনো কিছু নেই। নিচের বোতাম চাপুন।</div>';
+  var bd=document.getElementById('board');if(bd)bd.scrollLeft=bd.scrollWidth;
+
+  var bt='',dk='linear-gradient(rgba(0,0,0,.4),rgba(0,0,0,.4)),';
+  var b=document.getElementById('btns');
+  if(g.dig){
+    b.style.gridTemplateColumns='repeat(4,1fr)';
+    [['B','1'],['B','2'],['A','3'],['A','4']].forEach(function(x){bt+='<button data-k="'+x[0]+'" data-l="'+x[1]+'" style="background:'+dk+colr(g,x[0])+'">'+x[1]+'</button>'});
+  }else{
+    b.style.gridTemplateColumns='1fr .8fr 1fr';
+    bt='<button data-k="A" style="background:'+dk+g.A[1]+'">'+g.A[0]+'</button><button data-k="N" style="background:'+dk+'#16a34a">'+g.N+'</button><button data-k="B" style="background:'+dk+(g.B[1]==='#15151c'?'#2a2a35':g.B[1])+'">'+g.B[0]+'</button>';
+  }
+  b.innerHTML=bt;
+
+  var el=document.getElementById('sig'),h='';
+  el.className='card sig '+p.cls;
+  if(p.cls==='wait')h='<div class="cls">ডাটা জমছে</div><div class="res none">অপেক্ষা</div><div class="muted">আরও '+(MIN-p.n)+'টা হাত দিন। '+MIN+' হাতের পর থেকে সিগন্যাল শুরু হবে।</div>';
+  else if(p.cls==='cool')h='<div class="cls">বিরতি</div><div class="res none">অপেক্ষা করুন</div><div class="muted">টানা '+p.f+'টা সিগন্যাল ফেল হয়েছে। অন্তত ৪টা নতুন হাত এসে নতুন প্যাটার্ন তৈরি না হওয়া পর্যন্ত সিগন্যাল আসবে না।</div>';
+  else if(p.cls==='no')h='<div class="cls">কোনো সিগন্যাল নেই</div><div class="res none">NO SIGNAL</div><div class="muted">'+p.why+'</div>';
+  else{
+    var o=p.side==='A'?'B':'A';
+    h='<div class="muted">পরের হাত</div><div class="cls">'+(p.cls==='good'?'GOOD সিগন্যাল':'MEDIUM সিগন্যাল')+'</div><div class="res" style="color:'+(g[p.side][1]==='#15151c'?'#cfcfe0':g[p.side][1])+'">'+g[p.side][0]+'</div>'+
+      '<div>এই নিয়মের রেকর্ড অনুযায়ী সম্ভাবনা: <b>'+pct(p.ps)+'%</b> &nbsp; '+g[o][0]+': '+pct(1-p.ps)+'%</div>'+
+      '<div class="bar"><div style="width:'+pct(p.pA)+'%;background:'+g.A[1]+'">'+pct(p.pA)+'%</div><div style="width:'+(100-pct(p.pA))+'%;background:'+g.B[1]+'">'+(100-pct(p.pA))+'%</div></div>'+
+      '<div class="muted">'+p.txt+(p.cls==='med'?' · আত্মবিশ্বাস সীমিত':'')+'</div>';
+  }
+  el.innerHTML=h;bank(id,p,el);
+  document.getElementById('lPN').style.display=g.N?'':'none';
+
+  var sg=rs.filter(function(r){return r.pred&&r.pred.side&&r.r!=='N'});
+  function acc(a){var c=a.filter(function(r){return r.pred.side===r.r}).length;return {c:c,n:a.length}}
+  var A=acc(sg),Gd=acc(sg.filter(function(r){return r.pred.cls==='good'})),M=acc(sg.filter(function(r){return r.pred.cls==='med'}));
+  var skip=rs.filter(function(r){return r.pred&&(r.pred.cls==='no'||r.pred.cls==='cool')}).length;
+  var bc=0,bn=0,sq=[];
+  rs.forEach(function(r){
+    if(r.pred&&r.pred.side&&r.r!=='N'){var x=sq.filter(function(v){return v==='A'}).length;bn++;if((x*2>=sq.length?'A':'B')===r.r)bc++}
+    if(r.r!=='N')sq.push(r.r);
+  });
+  function f(a){return a.n?pct(a.c/a.n)+'% <span class="muted">('+a.c+'/'+a.n+')</span>':'—'}
+  document.getElementById('perf').innerHTML=
+    '<div class="stat"><span class="muted">মোট সিগন্যাল</span><b>'+rs.filter(function(r){return r.pred&&r.pred.side}).length+'</b></div>'+
+    '<div class="stat"><span class="muted">সামগ্রিক সঠিক</span><b>'+f(A)+'</b></div>'+
+    '<div class="stat"><span class="muted">GOOD সঠিক</span><b>'+f(Gd)+'</b></div>'+
+    '<div class="stat"><span class="muted">MEDIUM সঠিক</span><b>'+f(M)+'</b></div>'+
+    '<div class="stat"><span class="muted">সিগন্যাল নেই</span><b>'+skip+'</b></div>'+
+    '<div class="stat"><span class="muted">সাধারণ বেসলাইন</span><b>'+(bn?pct(bc/bn)+'%':'—')+'</b></div>';
+  var note='';
+  if(A.n<30)note='সিগন্যাল কম ('+A.n+'), তাই শতাংশ এখনো নির্ভরযোগ্য নয়।';
+  else if(A.c/A.n<=bc/bn+0.03)note='সতর্কতা: সঠিকতা সাধারণ বেসলাইনের চেয়ে বিশেষ ভালো নয়। ধারাটা এলোমেলো হতে পারে।';
+  document.getElementById('perfNote').innerHTML=note?'<div class="warn">'+note+'</div>':'';
+
+  var seq=rs.filter(function(r){return r.r!=='N'}),w=W>0?seq.slice(-W):seq,wa=w.filter(function(r){return r.r==='A'}).length;
+  var rows='<tr><td>মোট '+g.A[0]+' / '+g.B[0]+'</td><td>'+ca+' / '+cb+'</td></tr>';
+  if(w.length)rows+='<tr><td>শেষ '+w.length+' হাত: '+g.A[0]+' / '+g.B[0]+'</td><td>'+pct(wa/w.length)+'% / '+(100-pct(wa/w.length))+'%</td></tr>';
+  if(p.rule)rows+='<tr><td>সক্রিয় নিয়ম</td><td>'+p.rule+'</td></tr>';
+  rows+='<tr><td>স্মৃতি (প্রশিক্ষণ + লাইভ)</td><td>'+(T.length+seq.length)+' হাত ('+T.length+' + '+seq.length+')</td></tr>';
+  document.getElementById('det').innerHTML=rows;
+  var vis=tm?'none':'';['sig','cBank','cPerf','cDet'].forEach(function(x){document.getElementById(x).style.display=vis});
+  document.getElementById('cTrain').style.display=tm?'':'none';
+  [].forEach.call(document.querySelectorAll('#seg button'),function(b){b.style.background=(b.dataset.m===(tm?'train':'live'))?'#3b2f66':'#100d18'});
+  if(tm){
+    var tl=T.length;
+    document.getElementById('trStat').innerHTML='<div class="stat"><span class="muted">প্রশিক্ষণ হাত</span><b>'+tl+'</b></div><div class="stat"><span class="muted">'+g.A[0]+' / '+g.B[0]+'</span><b>'+(tl?pct(ca/tl)+'% / '+(100-pct(ca/tl))+'%':'—')+'</b></div>';
+    document.getElementById('trMap').innerHTML='পেস্টে অক্ষর: <b>A</b> = '+g.A[0]+', <b>B</b> = '+g.B[0]+(g.dig?' (১,২ = SMALL; ৩,৪ = BIG সংখ্যাও চলে)':'')+(g.N?'। '+g.N+' বাদ যায়।':'।');
+    document.getElementById('trNote').innerHTML='প্রশিক্ষণে শুধু আসল টেবিলের আসল ফল দিন। নিজের হাতে বানানো প্যাটার্ন দিলে অ্যাপ আপনার ক্লিকের অভ্যাস শিখবে, টেবিলের নয়। স্মৃতি বড় হলে সিগন্যালের শর্ত (যথেষ্ট নমুনা ও সাধারণ হারের চেয়ে স্পষ্ট ব্যবধান) নিজে থেকেই কড়া হয়, তাই এলোমেলো ডাটায় সিগন্যাল কমে যাবে। প্রতি গেমে সর্বোচ্চ ৪,০০,০০০ হাত রাখা যায়, লাইভ ফলও স্মৃতিতে যোগ হয়।';
+  }
+}
+function route(){
+  var x=location.hash.slice(1);
+  cur=Object.prototype.hasOwnProperty.call(G,x)?x:null;
+  curP=cur?G[cur].pv:(Object.prototype.hasOwnProperty.call(P,x)?x:null);
+  document.getElementById('home').className=cur?'hide':'';
+  document.getElementById('game').className=cur?'':'hide';
+  document.getElementById('trPaste').value='';
+  render();window.scrollTo(0,0);
+}
+document.getElementById('provs').onclick=function(e){var t=e.target.closest('.gc');if(t)location.hash=t.dataset.p};
+document.getElementById('menu').onclick=function(e){var t=e.target.closest('.gc');if(t)location.hash=t.dataset.id};
+document.getElementById('lback').onclick=function(){location.hash=''};
+document.getElementById('back').onclick=function(){location.hash=cur?G[cur].pv:''};
+document.getElementById('btns').onclick=function(e){var t=e.target.closest('button');if(t&&cur){if(mode()==='train'){tadd(cur,t.dataset.k);save();render()}else add(cur,t.dataset.k,t.dataset.l||'')}};
+document.getElementById('undo').onclick=function(){if(cur){if(mode()==='train')S.t[cur]=(S.t[cur]||'').slice(0,-1);else R(cur).pop();save();render()}};
+function tadd(id,k){if(k!=='A'&&k!=='B')return;var s=(S.t[id]||'')+k;if(s.length>400000)s=s.slice(s.length-400000);S.t[id]=s}
+document.getElementById('seg').onclick=function(e){var b=e.target.closest('button');if(b){S.cfg.mode=b.dataset.m;save();render()}};
+document.getElementById('trAdd').onclick=function(){
+  var v=document.getElementById('trPaste').value.toUpperCase(),add='';
+  for(var i=0;i<v.length;i++){var c=v[i];if(c==='A'||c==='B')add+=c;else if(G[cur].dig&&(c==='3'||c==='4'))add+='A';else if(G[cur].dig&&(c==='1'||c==='2'))add+='B'}
+  if(add){var s=(S.t[cur]||'')+add;if(s.length>400000)s=s.slice(s.length-400000);S.t[cur]=s;save();document.getElementById('trPaste').value='';render()}
+};
+document.getElementById('trClr').onclick=function(){
+  if(this.dataset.arm==='1'){S.t[cur]='';save();render();this.textContent='প্রশিক্ষণ মুছুন';this.dataset.arm='0'}
+  else{this.dataset.arm='1';this.textContent='নিশ্চিত? আবার চাপুন'}
+};
+document.getElementById('clr').onclick=function(){
+  if(this.dataset.arm==='1'){S.r[cur]=[];save();render();this.textContent='এই গেমের সব মুছুন';this.dataset.arm='0'}
+  else{this.dataset.arm='1';this.textContent='নিশ্চিত? আবার চাপুন'}
+};
+document.getElementById('exp').onclick=function(){
+  var a=document.createElement('a');
+  a.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(S));
+  a.download='pattern-ai-backup.json';a.click();
+};
+window.addEventListener('hashchange',route);
+var SALT='7d3cbec62ac80bc41ab6f79017046905',HASH='ad27b86077e5f72e0bd0bbcdb42465d7ebef12073687a77fe88cf83403ba80d2',ITER=600000,SKEY='pattern-ai-auth';
+function hex(b){return [].map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2)}).join('')}
+function open_(){document.getElementById('login').className='hide';document.getElementById('app').className='';route()}
+document.getElementById('lform').onsubmit=function(e){
+  e.preventDefault();
+  var u=document.getElementById('user').value.trim().toLowerCase(),p=document.getElementById('pass').value,m=document.getElementById('lmsg'),btn=document.getElementById('lbtn');
+  if(!window.crypto||!crypto.subtle){m.textContent='লগইনের জন্য https লিংক থেকে খুলুন।';return}
+  btn.disabled=true;m.textContent='যাচাই হচ্ছে…';
+  var enc=new TextEncoder(),salt=new Uint8Array(SALT.match(/../g).map(function(x){return parseInt(x,16)}));
+  crypto.subtle.importKey('raw',enc.encode(u+'\n'+p),'PBKDF2',false,['deriveBits'])
+  .then(function(k){return crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:salt,iterations:ITER},k,256)})
+  .then(function(b){btn.disabled=false;
+    if(hex(b)===HASH){try{sessionStorage.setItem(SKEY,HASH)}catch(e){}m.textContent='';document.getElementById('pass').value='';open_()}
+    else m.textContent='Username বা Password ভুল।'})
+  .catch(function(){btn.disabled=false;m.textContent='লগইন করা গেল না। আবার চেষ্টা করুন।'});
+};
+document.getElementById('logout').onclick=function(){try{sessionStorage.removeItem(SKEY)}catch(e){}location.hash='';location.reload()};
+var ok=false;try{ok=sessionStorage.getItem(SKEY)===HASH}catch(e){}
+if(ok)open_();
+</script>
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){})}</script></body>
+</html>
